@@ -36,6 +36,7 @@ import {
     ClientStaticConf,
     ClientConf,
     emptyClientConf,
+    mkLogoRuntimeConf,
     errorUserConf,
     isTileDBConf,
     THEME_COOKIE_NAME,
@@ -212,34 +213,9 @@ export function mkRuntimeClientConf({
                 hostUrl: conf.hostUrl,
                 runtimeAssetsUrl: conf.runtimeAssetsUrl,
                 favicon: conf.favicon,
-                logo: {
-                    url: appServices.importExternalMessage(conf.logo?.url),
-                    inlineStyleDesktop: appServices.importExternalMessage(
-                        conf.logo?.inlineStyleDesktop
-                    ),
-                    inlineStyleMobile: appServices.importExternalMessage(
-                        conf.logo?.inlineStyleMobile
-                    ),
-                    label: appServices.importExternalMessage(conf.logo?.label),
-                    subWag: conf.logo?.subWag
-                        ? {
-                              url: appServices.importExternalMessage(
-                                  conf.logo.subWag.url
-                              ),
-                              inlineStyleDesktop:
-                                  appServices.importExternalMessage(
-                                      conf.logo.subWag?.inlineStyleDesktop
-                                  ),
-                              inlineStyleMobile:
-                                  appServices.importExternalMessage(
-                                      conf.logo.subWag?.inlineStyleMobile
-                                  ),
-                              label: appServices.importExternalMessage(
-                                  conf.logo.subWag.label
-                              ),
-                          }
-                        : undefined,
-                },
+                logo: mkLogoRuntimeConf(conf.logo, (msg) =>
+                    appServices.importExternalMessage(msg)
+                ),
                 instanceSwitchMenu: List.map(
                     (item) => ({
                         url: item.url,
@@ -863,7 +839,8 @@ export function queryAction({
                 );
                 const clientConfig = emptyClientConf(
                     services.clientConf,
-                    req.cookies[THEME_COOKIE_NAME]
+                    req.cookies[THEME_COOKIE_NAME],
+                    (msg) => appServices.importExternalMessage(msg)
                 );
                 const currTheme = new Theme(
                     getAppliedThemeConf(
@@ -877,8 +854,7 @@ export function queryAction({
                     currTheme,
                     true
                 );
-                const theme = new Theme();
-                const errView = errPageInit(viewUtils, theme);
+                const errView = errPageInit(viewUtils, currTheme);
                 res.send(
                     renderResult({
                         HtmlBody,
