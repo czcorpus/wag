@@ -69,7 +69,8 @@ export class WordFormsBacklinkAPI {
                 queryMatch,
                 this.posQueryGenerator,
                 lemlevel,
-                this.lemlevelTest
+                this.lemlevelTest,
+                args.corpName
             )}`,
             format: 'json',
         };

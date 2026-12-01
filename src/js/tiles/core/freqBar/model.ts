@@ -312,7 +312,8 @@ export class FreqBarModel extends TileStatefulModel<FreqBarModelState> {
                         state.currQueryMatches[queryId],
                         this.state.posQueryGenerator,
                         this.state.lemmatizationLevel,
-                        this.lemLevelSupport.bind(this)
+                        this.lemLevelSupport.bind(this),
+                        this.state.corpname
                     ),
                     subcorpus: '', // TODO
                     attr: this.state.fcrit,

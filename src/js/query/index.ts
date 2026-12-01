@@ -224,6 +224,25 @@ export function testIsMultiWordMatch(queryMatch: QueryMatch): boolean {
     return /\s/.test(queryMatch.word);
 }
 
+/**
+ * QueryMatchCQLData represents optional extra data of a QueryMatch
+ * containing CQL queries prepared by a query match provider
+ * (e.g. Frodo lex dictionary) for individual corpora.
+ */
+export interface QueryMatchCQLData {
+    cql: { [corpname: string]: string };
+}
+
+/**
+ * Test whether the query match contains a prepared CQL for the corpus.
+ */
+export function testHasPreparedCQL(
+    queryMatch: QueryMatch,
+    corpname: string
+): queryMatch is QueryMatch<QueryMatchCQLData> {
+    return !!queryMatch.extraData?.cql?.[corpname];
+}
+
 export function matchesPos(
     lv: QueryMatchCore,
     mainPosAttr: MainPosAttrValues,

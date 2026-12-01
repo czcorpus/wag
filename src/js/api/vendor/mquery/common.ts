@@ -18,7 +18,11 @@
 
 import { List, pipe } from 'cnc-tskit';
 import { posQueryFactory } from '../../../postag.js';
-import { LemmatizationLevel, QueryMatch } from '../../../query/index.js';
+import {
+    LemmatizationLevel,
+    QueryMatch,
+    testHasPreparedCQL,
+} from '../../../query/index.js';
 
 export interface FreqRowResponse {
     word: string;
@@ -42,13 +46,21 @@ function escapeDQuotes(v: string): string {
  * is transformed into: [lemma=="foo" & tag="A"] [lemma=="bar" & tag="B"].
  * b) lemma without a PoS information, e.g.: lemma='foo bar'
  * is transformed into: [lemma=="foo"] [lemma=="bar"]
+ *
+ * In case the QueryMatch contains a prepared CQL for the corpus
+ * (`extraData.cql`, e.g. from Frodo lex dictionary), it is used
+ * as it is, regardless of the lemmatization level.
  */
 export function queryMatchToCQL(
     qm: QueryMatch,
     generator: [string, string],
     lemlevel: LemmatizationLevel,
-    llSupport: (ll: LemmatizationLevel) => boolean
+    llSupport: (ll: LemmatizationLevel) => boolean,
+    corpname: string
 ): string {
+    if (testHasPreparedCQL(qm, corpname)) {
+        return qm.extraData.cql[corpname];
+    }
     const levels: Array<LemmatizationLevel> = ['form', 'sublemma', 'lemma'];
     const idx = List.findIndex((v) => v === lemlevel, levels);
     if (idx === -1) {

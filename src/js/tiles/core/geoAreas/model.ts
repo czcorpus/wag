@@ -491,7 +491,8 @@ export class GeoAreasModel extends TileStatelessModel<GeoAreasModelState> {
                     state.currQueryMatches[queryId],
                     state.posQueryGenerator,
                     state.lemmatizationLevel,
-                    this.lemLevelSupport.bind(this)
+                    this.lemLevelSupport.bind(this),
+                    state.corpname
                 ),
                 flimit: state.flimit,
                 matchCase: '0',

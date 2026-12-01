@@ -569,7 +569,8 @@ export class ConcordanceTileModel extends TileStatefulModel<ConcordanceTileState
                 queryMatch,
                 this.state.posQueryGenerator,
                 this.state.lemmatizationLevel,
-                this.lemLevelSupport.bind(this)
+                this.lemLevelSupport.bind(this),
+                this.state.corpname
             ),
             rowsOffset:
                 (this.state.concordances[queryIdx].loadPage - 1) *
