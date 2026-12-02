@@ -66,6 +66,7 @@ interface ErrorPageArgs {
     uiLang: string;
     services: Services;
     viewUtils: ViewUtils<GlobalComponents>;
+    appServices: AppServices;
     error: [number, string];
 }
 
@@ -75,6 +76,7 @@ export function errorPage({
     uiLang,
     services,
     viewUtils,
+    appServices,
     error,
 }: ErrorPageArgs): void {
     const userConf = errorUserConf(
@@ -85,10 +87,11 @@ export function errorPage({
     );
     const clientConfig = emptyClientConf(
         services.clientConf,
-        req.cookies[THEME_COOKIE_NAME]
+        req.cookies[THEME_COOKIE_NAME],
+        (msg) => appServices.importExternalMessage(msg)
     );
     clientConfig.colorThemes = [];
-    const theme = new Theme(undefined, clientConfig.logo);
+    const theme = new Theme(clientConfig.colors, clientConfig.logo);
     const { HtmlBody, HtmlHead } = viewInit(viewUtils, theme);
     const errView = errPageInit(viewUtils, theme);
     res.status(HTTP.Status.NotFound).send(
@@ -154,12 +157,20 @@ function langSwitchError({
     messageArgs,
 }: LangSwitchErrorArgs): void {
     const uiLang = getLangFromCookie(req, services);
-    const [viewUtils] = createHelperServices(services, uiLang);
+    const [viewUtils, appServices] = createHelperServices(services, uiLang);
     const error: [number, string] = [
         HTTP.Status.BadRequest,
         viewUtils.translate(messageKey, messageArgs),
     ];
-    errorPage({ req, res, uiLang, services, viewUtils, error });
+    errorPage({
+        req,
+        res,
+        uiLang,
+        services,
+        viewUtils,
+        appServices,
+        error,
+    });
 }
 
 export const wdgRouter = (services: Services) => (app: Express) => {
@@ -752,11 +763,19 @@ export const wdgRouter = (services: Services) => (app: Express) => {
 
     app.use(function (req, res, next) {
         const uiLang = getLangFromCookie(req, services);
-        const [viewUtils] = createHelperServices(services, uiLang);
+        const [viewUtils, appServices] = createHelperServices(services, uiLang);
         const error: [number, string] = [
             HTTP.Status.NotFound,
             viewUtils.translate('global__action_not_found'),
         ];
-        errorPage({ req, res, uiLang, services, viewUtils, error });
+        errorPage({
+            req,
+            res,
+            uiLang,
+            services,
+            viewUtils,
+            appServices,
+            error,
+        });
     });
 };

@@ -18,6 +18,7 @@
 
 import * as React from 'react';
 import { ViewUtils } from 'kombo';
+import { ThemeProvider } from 'styled-components';
 import { GlobalComponents } from './common/index.js';
 import * as S from './style.js';
 import { Theme } from '../page/theme.js';
@@ -34,24 +35,34 @@ export function init(
     const GlobalStyleWithDynamicTheme = GlobalStyle(dynamicTheme);
 
     const ErrPage: React.FC<ErrPageProps> = (props) => (
-        <S.ErrPage>
-            <GlobalStyleWithDynamicTheme createStaticUrl={ut.createStaticUrl} />
-            <div className="wag-tile">
-                <header className="wag-tile-header panel err">
-                    {ut.translate('global__server_error')}
-                </header>
-                <div className="tile-body text">
-                    <p>
-                        <strong>{props.error[0]}:</strong> {props.error[1]}
-                    </p>
-                    <p className="centered">
-                        <a href={ut.createActionUrl('/')}>
-                            {ut.translate('global__go_to_main_page')}
-                        </a>
-                    </p>
-                </div>
-            </div>
-        </S.ErrPage>
+        <ThemeProvider theme={dynamicTheme}>
+            <S.ErrPage>
+                <GlobalStyleWithDynamicTheme
+                    createStaticUrl={ut.createStaticUrl}
+                />
+                <S.TileContainer
+                    className="wag-tile"
+                    $isSubtileContainer={false}
+                >
+                    <div className="tile">
+                        <header className="wag-tile-header panel err">
+                            {ut.translate('global__server_error')}
+                        </header>
+                        <div className="tile-body text">
+                            <p>
+                                <strong>{props.error[0]}:</strong>{' '}
+                                {props.error[1]}
+                            </p>
+                            <p className="centered">
+                                <a href={ut.createActionUrl('/')}>
+                                    {ut.translate('global__go_to_main_page')}
+                                </a>
+                            </p>
+                        </div>
+                    </div>
+                </S.TileContainer>
+            </S.ErrPage>
+        </ThemeProvider>
     );
 
     return ErrPage;

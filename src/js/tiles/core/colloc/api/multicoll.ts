@@ -122,10 +122,14 @@ export class MQueryMultiCollAPI
         return true;
     }
 
-    private mkUrl(args: MQueryCollArgs, event: string): string {
+    getSourceCorpora(): Array<string> {
+        return List.map((conf) => conf.corpusId, this.multiCollConf);
+    }
+
+    private mkUrl(event: string): string {
         return (
             urlJoin(this.apiURL, 'multi-colloc-extended') +
-            `?q=${encodeURIComponent(args.q)}&event=${encodeURIComponent(event)}`
+            `?event=${encodeURIComponent(event)}`
         );
     }
 
@@ -140,9 +144,7 @@ export class MQueryMultiCollAPI
                 tileId,
                 queryIdx,
                 method: HTTP.Method.POST,
-                url: args
-                    ? this.mkUrl(args, `DataTile-${tileId}.${queryIdx}`)
-                    : '',
+                url: args ? this.mkUrl(`DataTile-${tileId}.${queryIdx}`) : '',
                 body: args ? this.makeArgs(args) : '',
                 isEventSource: true,
                 contentType: 'application/json',
@@ -278,14 +280,17 @@ export class MQueryMultiCollAPI
     }
 
     makeArgs(cArgs: MQueryCollArgs): Array<CollArgs | ConcArgs> {
+        const { corpusQueries, ...collArgs } = cArgs;
         return List.map((conf) => {
+            const q = corpusQueries?.[conf.corpusId] ?? cArgs.q;
             switch (conf.action) {
                 case 'coll':
                     return {
                         action: 'coll',
                         corpusId: conf.corpusId,
                         args: {
-                            ...cArgs,
+                            ...collArgs,
+                            q,
                             minCollFreq: conf.args.minFreq,
                             minItems: conf.args.minItems,
                         },
@@ -295,6 +300,7 @@ export class MQueryMultiCollAPI
                         action: 'conc',
                         corpusId: conf.corpusId,
                         args: {
+                            q,
                             maxRows: conf.args.maxRows,
                             showTextProps: '1',
                         },

@@ -273,7 +273,7 @@ export function initClient(
         );
 
         if (userSession.error) {
-            const theme = new Theme(undefined, config.logo);
+            const theme = new Theme(config.colors, config.logo);
             const component = errPageInit(viewUtils, theme);
             mountReactComponent({
                 userSession,

@@ -18,7 +18,7 @@
 import { SEDispatcher, IActionQueue } from 'kombo';
 import { Observable, of as rxOf } from 'rxjs';
 import { tap, reduce, mergeMap } from 'rxjs/operators';
-import { List, pipe, tuple } from 'cnc-tskit';
+import { Dict, List, pipe, tuple } from 'cnc-tskit';
 
 import { IAppServices } from '../../../appServices.js';
 import { SystemMessageType } from '../../../types.js';
@@ -332,15 +332,26 @@ export class CollocModel extends TileStatelessModel<CollocModelState> {
                 state.srchRangeType,
                 state.srchRange
             );
-            return {
-                corpusId: state.corpname,
-                cmpCorp: state.comparisonCorpname || undefined,
-                q: queryMatchToCQL(
+            const mkQuery = (corpname: string) =>
+                queryMatchToCQL(
                     state.currQueryMatches[queryId],
                     state.posQueryGenerator,
                     state.lemmatizationLevel,
-                    this.lemLevelSupport.bind(this)
-                ),
+                    this.lemLevelSupport.bind(this),
+                    corpname
+                );
+            const sourceCorpora = this.collApi.getSourceCorpora();
+            return {
+                corpusId: state.corpname,
+                cmpCorp: state.comparisonCorpname || undefined,
+                q: mkQuery(state.corpname),
+                corpusQueries: List.empty(sourceCorpora)
+                    ? undefined
+                    : pipe(
+                          sourceCorpora,
+                          List.map((corp) => tuple(corp, mkQuery(corp))),
+                          Dict.fromEntries()
+                      ),
                 subcorpus: '', // TODO
                 measure: this.measureMap[state.appliedMetrics[0]],
                 srchLeft: Math.abs(cfromw),

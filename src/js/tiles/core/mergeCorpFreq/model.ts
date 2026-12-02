@@ -435,7 +435,8 @@ export class MergeCorpFreqModel extends TileStatelessModel<MergeCorpFreqModelSta
                     queryMatch,
                     state.posQueryGenerator,
                     lemmatizationLevel,
-                    this.lemLevelSupport.bind(this)
+                    this.lemLevelSupport.bind(this),
+                    state.corpname
                 ),
                 flimit: state.flimit,
                 matchCase: '0',

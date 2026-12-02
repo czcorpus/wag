@@ -764,7 +764,8 @@ export class TimeDistribModel extends TileStatelessModel<TimeDistribModelState> 
                           queryMatch,
                           state.posQueryGenerator,
                           state.lemmatizationLevel,
-                          this.lemLevelSupport.bind(this)
+                          this.lemLevelSupport.bind(this),
+                          conf.corpname
                       ),
                 subcorpName: conf.subcname,
                 fromYear: conf.fromYear ? conf.fromYear + '' : undefined,
@@ -786,7 +787,8 @@ export class TimeDistribModel extends TileStatelessModel<TimeDistribModelState> 
                                   queryMatch,
                                   state.posQueryGenerator,
                                   state.lemmatizationLevel,
-                                  this.lemLevelSupport.bind(this)
+                                  this.lemLevelSupport.bind(this),
+                                  corp.corpname
                               ),
                         attr: undefined, // TODO
                         fcrit: corp.fcrit,

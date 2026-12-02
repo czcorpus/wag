@@ -378,7 +378,8 @@ export class SpeechesModel extends TileStatelessModel<SpeechesModelState> {
                     state.currQueryMatches[0],
                     state.posQueryGenerator,
                     state.lemmatizationLevel,
-                    this.lemLevelSupport.bind(this)
+                    this.lemLevelSupport.bind(this),
+                    state.corpname
                 ),
                 // hitlen: kwicNumTokens,  TODO
                 struct: [

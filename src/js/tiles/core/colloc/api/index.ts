@@ -71,6 +71,12 @@ export interface MQueryCollArgs {
     minCollFreq: number;
     maxItems: number;
     examplesPerColl?: number;
+
+    /**
+     * Queries of additional source corpora (multicoll API only),
+     * `q` is used for corpora not listed here
+     */
+    corpusQueries?: { [corpusId: string]: string };
 }
 
 export const measureMap = {
@@ -127,6 +133,10 @@ export class MQueryCollAPI
 
     supportsMultiWordQueries(): boolean {
         return true;
+    }
+
+    getSourceCorpora(): Array<string> {
+        return [];
     }
 
     private prepareArgs(queryArgs: { [k: string]: any }): string {

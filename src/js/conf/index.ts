@@ -392,21 +392,41 @@ export function getThemeList(conf: ClientStaticConf): Array<ColorThemeIdent> {
     );
 }
 
+export function mkLogoRuntimeConf(
+    logo: LogoStaticConf | undefined,
+    importMessage: (msg: LocalizedConfMsg) => string
+): LogoRuntimeConf {
+    return {
+        url: importMessage(logo?.url),
+        inlineStyleDesktop: importMessage(logo?.inlineStyleDesktop),
+        inlineStyleMobile: importMessage(logo?.inlineStyleMobile),
+        label: importMessage(logo?.label),
+        subWag: logo?.subWag
+            ? {
+                  url: importMessage(logo.subWag.url),
+                  inlineStyleDesktop: importMessage(
+                      logo.subWag.inlineStyleDesktop
+                  ),
+                  inlineStyleMobile: importMessage(
+                      logo.subWag.inlineStyleMobile
+                  ),
+                  label: importMessage(logo.subWag.label),
+              }
+            : undefined,
+    };
+}
+
 export function emptyClientConf(
     conf: ClientStaticConf,
-    themeId: string | undefined
+    themeId: string | undefined,
+    importMessage: (msg: LocalizedConfMsg) => string
 ): ClientConf {
     return {
         rootUrl: conf.rootUrl,
         hostUrl: conf.hostUrl,
         runtimeAssetsUrl: conf.runtimeAssetsUrl,
         favicon: conf.favicon,
-        logo: {
-            url: '',
-            inlineStyleDesktop: '',
-            inlineStyleMobile: '',
-            label: '',
-        },
+        logo: mkLogoRuntimeConf(conf.logo, importMessage),
         apiHeaders: conf.apiHeaders,
         dataReadability: {
             metadataMapping: {},
