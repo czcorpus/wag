@@ -205,6 +205,13 @@ export const PosWarning = styled.div`
 
     p {
         flex-grow: 1;
+
+        a.disambig {
+            display: block;
+            margin-top: 0.4em;
+            font-size: 0.8em;
+            cursor: pointer;
+        }
     }
 `;
 

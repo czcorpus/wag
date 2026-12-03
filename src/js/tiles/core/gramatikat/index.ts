@@ -33,7 +33,11 @@ import {
     TileFactory,
     TileFactoryArgs,
 } from '../../../page/tile.js';
-import { GramatikatModel } from './model.js';
+import {
+    GramatikatModel,
+    eachQueryHasSupportedVariant,
+    hasUnsupportedQueryMatch,
+} from './model.js';
 import { GramatikatAPI } from './api.js';
 import { init as viewInit } from './views/index.js';
 import { List } from 'cnc-tskit';
@@ -87,6 +91,17 @@ export class GramatikatTile implements ITileProvider {
                 currQueryMatches: List.map(
                     (match) => findCurrQueryMatch(match),
                     queryMatches
+                ),
+                existsSupportedVariant: eachQueryHasSupportedVariant(
+                    queryMatches,
+                    this.supportsMultiWordQueries()
+                ),
+                currVariantUnsupported: hasUnsupportedQueryMatch(
+                    List.map(
+                        (match) => findCurrQueryMatch(match),
+                        queryMatches
+                    ),
+                    this.supportsMultiWordQueries()
                 ),
                 data: [],
                 advancedViewUncommonOnly: true,

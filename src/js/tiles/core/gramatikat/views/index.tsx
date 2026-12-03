@@ -45,6 +45,7 @@ import {
 } from '../api.js';
 import { Heatmap } from './heatmap.js';
 import { Actions } from '../actions.js';
+import { Actions as GlobalActions } from '../../../../models/actions.js';
 import {
     attachColorIndexes,
     colIsSetAsHidden,
@@ -306,16 +307,34 @@ export function init(
 
     // ---------------- <PosWarning /> -------------------------------------
 
-    const PosWarning: React.FC<{ message: string }> = ({ message }) => (
-        <S.PosWarning className="pos-warning">
-            <img
-                className="bulb"
-                src={ut.createStaticUrl('lightbulb-blue.svg')}
-                alt="light bulb"
-            />
-            <p>{message}</p>
-        </S.PosWarning>
-    );
+    const PosWarning: React.FC<{
+        message: string;
+        showDisambigLink: boolean;
+    }> = ({ message, showDisambigLink }) => {
+        const handleDisambigClick = () => {
+            dispatcher.dispatch(GlobalActions.ShowQueryMatchModal);
+        };
+
+        return (
+            <S.PosWarning className="pos-warning">
+                <img
+                    className="bulb"
+                    src={ut.createStaticUrl('lightbulb-blue.svg')}
+                    alt="light bulb"
+                />
+                <p>
+                    {message}
+                    {showDisambigLink ? (
+                        <a className="disambig" onClick={handleDisambigClick}>
+                            {ut.translate(
+                                'global__click_to_specify_ambiguous_queries_in_tile'
+                            )}
+                        </a>
+                    ) : null}
+                </p>
+            </S.PosWarning>
+        );
+    };
 
     // ---------------- <FrameSelector /> ----------------------------------
 
@@ -367,10 +386,13 @@ export function init(
         // TODO - currently we only work with the first dataset item (i.e. no frameCatSet)
 
         const anyCommonInfoData = List.find((v) => v !== undefined, state.data);
+        // a Gramatikat-specific message (e.g. unsupported PoS) is rendered
+        // by the tile itself (in both normal and subtile layouts) so we must
+        // not let TileWrapper/Subtile replace it with a generic 'no data' box
         const hasAllData =
-            !List.empty(state.data) &&
-            !List.some((v) => v === undefined, [...state.data]) &&
-            !state.message;
+            !!state.message ||
+            (!List.empty(state.data) &&
+                !List.some((v) => v === undefined, [...state.data]));
         const posInfo = !List.empty(state.data)
             ? anyCommonInfoData?.frames[anyCommonInfoData?.currFrame].posData
             : undefined;
@@ -378,10 +400,6 @@ export function init(
             ? anyCommonInfoData?.frames[anyCommonInfoData?.currFrame]
             : undefined;
 
-        const hasAmbigQueries = List.some(
-            (x) => !x.pos || x.pos.length === 0,
-            state.currQueryMatches
-        );
         return (
             <globalComponents.TileWrapper
                 tileId={props.tileId}
@@ -394,7 +412,6 @@ export function init(
                 isSubtileContainer={props.isSubtileContainer}
                 issueReportingUrl={props.issueReportingUrl}
                 errorSubtileContainerLabel={props.tileLabel}
-                showDisambigLinkOnNoData={hasAmbigQueries}
             >
                 <globalComponents.Subtile
                     tileId={props.tileId}
@@ -413,7 +430,15 @@ export function init(
                     ) : null}
                     {(() => {
                         if (state.message) {
-                            return <PosWarning message={state.message} />;
+                            return (
+                                <PosWarning
+                                    message={state.message}
+                                    showDisambigLink={
+                                        state.currVariantUnsupported &&
+                                        state.existsSupportedVariant
+                                    }
+                                />
+                            );
                         }
                         if (List.empty(state.data)) {
                             if (state.isBusy) {

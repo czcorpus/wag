@@ -167,6 +167,23 @@ export interface GramatikatState {
     currQueryMatches: Array<QueryMatch>;
 
     /**
+     * Tells if among all the matching search phrase variants
+     * there is at least one, the tile supports. This helps us to
+     * decide whether it makes sense to tell user something like
+     * 'please select proper variant' if the current one is unsupported.
+     *
+     * In case of multi-query (cmp mode), each query must have some
+     * supported variant as otherwise, the comparison cannot be made.
+     */
+    existsSupportedVariant: boolean;
+
+    /**
+     * Tells if any of the current query matches (one per query)
+     * is not supported by the tile (missing/unmapped PoS etc.)
+     */
+    currVariantUnsupported: boolean;
+
+    /**
      * For each queryIdx, we keep data about a lemma and its PoS for each frame
      */
     data: Array<{
@@ -222,6 +239,46 @@ const attachCalcStats = (wordData: WordData, pos: GramatikatPoS) => {
         })
     );
 };
+
+export function isSupportedQueryMatch(
+    cm: QueryMatch,
+    multiWordSupp: boolean
+): boolean {
+    if (!Array.isArray(cm.pos) || cm.pos.length < 1) {
+        return false;
+    }
+    if (testIsMultiWordMatch(cm) && !multiWordSupp) {
+        return false;
+    }
+    return (
+        testIsDictMatch(cm) && wagPosToGramatikat(cm.pos[0].value) !== undefined
+    );
+}
+
+/**
+ * Tells whether at least one of the provided matches is unsupported.
+ */
+export function hasUnsupportedQueryMatch(
+    matches: Array<QueryMatch>,
+    multiWordSupp: boolean
+): boolean {
+    return List.some((v) => !isSupportedQueryMatch(v, multiWordSupp), matches);
+}
+
+/**
+ * Tells whether each query has at least one supported variant
+ * among all its matches.
+ */
+export function eachQueryHasSupportedVariant(
+    queryMatches: RecognizedQueries,
+    multiWordSupp: boolean
+): boolean {
+    return List.every(
+        (variants) =>
+            List.some((v) => isSupportedQueryMatch(v, multiWordSupp), variants),
+        queryMatches
+    );
+}
 
 export function remapTagValueOrder(ourOrder: Array<GramatikatCatSet>): {
     [prop: string]: number;
@@ -292,13 +349,11 @@ export class GramatikatModel extends TileStatefulModel<GramatikatState> {
                     state.currQueryMatches = action.payload.newQueryMatches;
                 }
                 state.data = [];
-                const hasErrors =
-                    pipe(
-                        state.currQueryMatches,
-                        List.map(this.isSupportedQueryMatch),
-                        List.find((v) => !v)
-                    ) !== undefined;
-                if (hasErrors) {
+                state.currVariantUnsupported = hasUnsupportedQueryMatch(
+                    state.currQueryMatches,
+                    this.multiWordSupport
+                );
+                if (state.currVariantUnsupported) {
                     state.message = appServices.translate(
                         'gramatikat__exact_pos_is_required_msg'
                     );
@@ -645,19 +700,6 @@ export class GramatikatModel extends TileStatefulModel<GramatikatState> {
         });
     }
 
-    private isSupportedQueryMatch(cm: QueryMatch): boolean {
-        if (!Array.isArray(cm.pos) || cm.pos.length < 1) {
-            return false;
-        }
-        if (testIsMultiWordMatch(cm) && !this.multiWordSupport) {
-            return false;
-        }
-        return (
-            testIsDictMatch(cm) &&
-            wagPosToGramatikat(cm.pos[0].value) !== undefined
-        );
-    }
-
     private loadData(
         streaming: IDataStreaming
     ): Observable<[LemmaProfileResponse, number]> {
@@ -668,7 +710,10 @@ export class GramatikatModel extends TileStatefulModel<GramatikatState> {
                         this.state.currQueryMatches,
                         List.map((currMatch, queryIdx) =>
                             tuple(
-                                this.isSupportedQueryMatch(currMatch)
+                                isSupportedQueryMatch(
+                                    currMatch,
+                                    this.multiWordSupport
+                                )
                                     ? this.stateToArgs(this.state, currMatch)
                                     : null,
                                 queryIdx
