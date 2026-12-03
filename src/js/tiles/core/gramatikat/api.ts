@@ -236,7 +236,7 @@ export interface LemmaProfileResponse {
     catComb: Array<[GramatikatCatSet, number]>;
 
     /**
-     * See catMapping
+     * See catComb
      */
     frameCatComb: Array<[GramatikatCatSet, number]>;
 

@@ -714,68 +714,50 @@ export function init(
         );
     };
 
-    // --------------- <LemmaSelector /> -------------------------------------------
+    const mkAltLabelPosInfo = (
+        v: QueryMatch,
+        mainPosAttr: MainPosAttrValues
+    ) => {
+        if (v[mainPosAttr].length === 0) {
+            return ut.translate('global__alt_expr_any');
+        } else {
+            return List.map((v) => v.label, v[mainPosAttr]).join(' ');
+        }
+    };
 
-    const LemmaSelector: React.FC<{
+    const mkAltLabelWord = (
+        v: QueryMatch,
+        lemlevel: LemmatizationLevel,
+        mainPosAttr: MainPosAttrValues
+    ) => {
+        switch (lemlevel) {
+            case 'lemma':
+                return v.lemma
+                    ? `${v.lemma} (${mkAltLabelPosInfo(v, mainPosAttr)}, ${ut.translate('global__variants_combined_label')})`
+                    : v.word;
+            case 'sublemma':
+                if (!v.sublemma) {
+                    return v.word;
+                }
+                if (v.lemma === v.sublemma) {
+                    return `${v.lemma} (${mkAltLabelPosInfo(v, mainPosAttr)})`;
+                }
+                return `${v.sublemma} (${mkAltLabelPosInfo(v, mainPosAttr)})`;
+            default:
+                return `${v.word} (${mkAltLabelPosInfo(v, mainPosAttr)})`;
+        }
+    };
+
+    // --------------- <CmpVariantSelectionModal /> --------------------------------
+
+    const CmpVariantSelectionModal: React.FC<{
         matches: RecognizedQueries;
-        queries: Array<string>;
-        lemmaSelectorModalVisible: boolean;
         modalSelections: Array<number>;
         mainPosAttr: MainPosAttrValues;
-        lemlevel: LemmatizationLevel;
     }> = (props) => {
-        const mkHandleClick =
-            (queryIdx: number, lemmaVar: QueryMatch) => () => {
-                dispatcher.dispatch<typeof Actions.ChangeCurrQueryMatch>({
-                    name: Actions.ChangeCurrQueryMatch.name,
-                    payload: {
-                        queryIdx: queryIdx,
-                        matchId: lemmaVar.localId,
-                    },
-                });
-            };
-
-        const mkAltLabelPosInfo = (v: QueryMatch) => {
-            if (v[props.mainPosAttr].length === 0) {
-                return ut.translate('global__alt_expr_any');
-            } else {
-                return List.map((v) => v.label, v[props.mainPosAttr]).join(' ');
-            }
-        };
-
-        const mkAltLabelWord = (
-            v: QueryMatch,
-            lemlevel: LemmatizationLevel
-        ) => {
-            switch (lemlevel) {
-                case 'lemma':
-                    return v.lemma
-                        ? `${v.lemma} (${mkAltLabelPosInfo(v)}, ${ut.translate('global__variants_combined_label')})`
-                        : v.word;
-                case 'sublemma':
-                    if (!v.sublemma) {
-                        return v.word;
-                    }
-                    if (v.lemma === v.sublemma || !v.sublemma) {
-                        return `${v.lemma} (${mkAltLabelPosInfo(v)})`;
-                    }
-                    if (v.lemma !== v.sublemma) {
-                        return `${v.sublemma} (${mkAltLabelPosInfo(v)})`;
-                    }
-                default:
-                    return `${v.word} (${mkAltLabelPosInfo(v)})`;
-            }
-        };
-
         const handleCloseModal = () => {
             dispatcher.dispatch<typeof Actions.HideQueryMatchModal>({
                 name: Actions.HideQueryMatchModal.name,
-            });
-        };
-
-        const handleShowModal = () => {
-            dispatcher.dispatch<typeof Actions.ShowQueryMatchModal>({
-                name: Actions.ShowQueryMatchModal.name,
             });
         };
 
@@ -797,6 +779,170 @@ export function init(
             });
         };
 
+        return (
+            <globalComponents.ModalBox
+                onCloseClick={handleCloseModal}
+                title={ut.translate('global__query_specification')}
+                tileClass="text"
+            >
+                <div className="multiple-queries">
+                    {List.map(
+                        (queryMatches, queryIdx) => (
+                            <div
+                                key={`varGroup${queryIdx}`}
+                                className="variants"
+                            >
+                                <h2 className="query-num">[{queryIdx + 1}]</h2>
+                                {List.size(queryMatches) > 1 ? (
+                                    <select
+                                        value={props.modalSelections[queryIdx]}
+                                        onChange={handleModalLemmaSelection(
+                                            queryIdx
+                                        )}
+                                    >
+                                        {List.map(
+                                            (v, i) => (
+                                                <option
+                                                    key={`${v.lemma}:${v[props.mainPosAttr]}:${i}`}
+                                                    value={i}
+                                                >
+                                                    {v.lemma} (
+                                                    {mkAltLabelPosInfo(
+                                                        v,
+                                                        props.mainPosAttr
+                                                    )}
+                                                    )
+                                                </option>
+                                            ),
+                                            queryMatches
+                                        )}
+                                    </select>
+                                ) : (
+                                    <span className="single">
+                                        {List.head(queryMatches).lemma} (
+                                        {mkAltLabelPosInfo(
+                                            List.head(queryMatches),
+                                            props.mainPosAttr
+                                        )}
+                                        )
+                                    </span>
+                                )}
+                            </div>
+                        ),
+                        props.matches
+                    )}
+                    <div className="buttons">
+                        <button
+                            className="wag-button wag-button-primary"
+                            type="button"
+                            onClick={handleConfirmModalSelection}
+                            aria-label={ut.translate('global__aria_search_btn')}
+                        >
+                            {ut.translate('global__modal_variants_confirm_btn')}
+                        </button>
+                    </div>
+                </div>
+            </globalComponents.ModalBox>
+        );
+    };
+
+    // --------------- <SingleVariantSelectionModal /> -----------------------------
+
+    const SingleVariantSelectionModal: React.FC<{
+        matches: Array<QueryMatch>;
+        mainPosAttr: MainPosAttrValues;
+        lemlevel: LemmatizationLevel;
+    }> = (props) => {
+        const handleCloseModal = () => {
+            dispatcher.dispatch<typeof Actions.HideQueryMatchModal>({
+                name: Actions.HideQueryMatchModal.name,
+            });
+        };
+
+        const mkHandleClick = (lemmaVar: QueryMatch) => () => {
+            dispatcher.dispatch<typeof Actions.HideQueryMatchModal>({
+                name: Actions.HideQueryMatchModal.name,
+            });
+            dispatcher.dispatch<typeof Actions.ChangeCurrQueryMatch>({
+                name: Actions.ChangeCurrQueryMatch.name,
+                payload: {
+                    queryIdx: 0,
+                    matchId: lemmaVar.localId,
+                },
+            });
+        };
+
+        return (
+            <globalComponents.ModalBox
+                onCloseClick={handleCloseModal}
+                title={ut.translate('global__query_specification')}
+                tileClass="text"
+            >
+                <div className="multiple-queries">
+                    <div className="variants">
+                        {ut.translate('global__multiple_words_for_query')}:
+                        <ul>
+                            {List.map(
+                                (v, i) => (
+                                    <li
+                                        key={`${v.lemma}:${v[props.mainPosAttr]}:${i}`}
+                                    >
+                                        {v.isCurrent &&
+                                        props.lemlevel !== 'lemma' ? (
+                                            <em>
+                                                {mkAltLabelWord(
+                                                    v,
+                                                    'sublemma',
+                                                    props.mainPosAttr
+                                                )}
+                                            </em>
+                                        ) : (
+                                            <a onClick={mkHandleClick(v)}>
+                                                {mkAltLabelWord(
+                                                    v,
+                                                    'sublemma',
+                                                    props.mainPosAttr
+                                                )}
+                                            </a>
+                                        )}
+                                    </li>
+                                ),
+                                props.matches
+                            )}
+                        </ul>
+                    </div>
+                </div>
+            </globalComponents.ModalBox>
+        );
+    };
+
+    // --------------- <LemmaSelector /> -------------------------------------------
+
+    const LemmaSelector: React.FC<{
+        matches: RecognizedQueries;
+        queries: Array<string>;
+        lemmaSelectorModalVisible: boolean;
+        modalSelections: Array<number>;
+        mainPosAttr: MainPosAttrValues;
+        lemlevel: LemmatizationLevel;
+    }> = (props) => {
+        const mkHandleClick =
+            (queryIdx: number, lemmaVar: QueryMatch) => () => {
+                dispatcher.dispatch<typeof Actions.ChangeCurrQueryMatch>({
+                    name: Actions.ChangeCurrQueryMatch.name,
+                    payload: {
+                        queryIdx: queryIdx,
+                        matchId: lemmaVar.localId,
+                    },
+                });
+            };
+
+        const handleShowModal = () => {
+            dispatcher.dispatch<typeof Actions.ShowQueryMatchModal>({
+                name: Actions.ShowQueryMatchModal.name,
+            });
+        };
+
         if (props.queries.length === 1) {
             if (props.matches[0].length > 0) {
                 const curr = List.find(
@@ -806,10 +952,21 @@ export function init(
                 if (curr) {
                     return (
                         <S.LemmaSelector>
+                            {props.lemmaSelectorModalVisible ? (
+                                <SingleVariantSelectionModal
+                                    matches={props.matches[0]}
+                                    mainPosAttr={props.mainPosAttr}
+                                    lemlevel={props.lemlevel}
+                                />
+                            ) : null}
                             {ut.translate('global__searching_by_pos')}:
                             {'\u00a0'}
                             <span className="curr">
-                                {mkAltLabelWord(curr, props.lemlevel)}
+                                {mkAltLabelWord(
+                                    curr,
+                                    props.lemlevel,
+                                    props.mainPosAttr
+                                )}
                             </span>
                             <br />
                             {props.matches[0].length > 1 ? (
@@ -846,7 +1003,11 @@ export function init(
                                                         )}
                                                     >
                                                         {v.sublemma} (
-                                                        {mkAltLabelPosInfo(v)})
+                                                        {mkAltLabelPosInfo(
+                                                            v,
+                                                            props.mainPosAttr
+                                                        )}
+                                                        )
                                                     </a>
                                                     {i < numItems - 1 ? (
                                                         <span>, </span>
@@ -860,7 +1021,17 @@ export function init(
                         </S.LemmaSelector>
                     );
                 }
-                return <S.LemmaSelector></S.LemmaSelector>;
+                return (
+                    <S.LemmaSelector>
+                        {props.lemmaSelectorModalVisible ? (
+                            <SingleVariantSelectionModal
+                                matches={props.matches[0]}
+                                mainPosAttr={props.mainPosAttr}
+                                lemlevel={props.lemlevel}
+                            />
+                        ) : null}
+                    </S.LemmaSelector>
+                );
             }
         } else {
             const numAmbig = props.matches.reduce(
@@ -870,81 +1041,11 @@ export function init(
             return (
                 <S.LemmaSelector>
                     {props.lemmaSelectorModalVisible ? (
-                        <globalComponents.ModalBox
-                            onCloseClick={handleCloseModal}
-                            title={ut.translate('global__query_specification')}
-                            tileClass="text"
-                        >
-                            <div className="multiple-queries">
-                                {List.map(
-                                    (queryMatches, queryIdx) => (
-                                        <div
-                                            key={`varGroup${queryIdx}`}
-                                            className="variants"
-                                        >
-                                            <h2 className="query-num">
-                                                [{queryIdx + 1}]
-                                            </h2>
-                                            {List.size(queryMatches) > 1 ? (
-                                                <select
-                                                    value={
-                                                        props.modalSelections[
-                                                            queryIdx
-                                                        ]
-                                                    }
-                                                    onChange={handleModalLemmaSelection(
-                                                        queryIdx
-                                                    )}
-                                                >
-                                                    {List.map(
-                                                        (v, i) => (
-                                                            <option
-                                                                key={`${v.lemma}:${v[props.mainPosAttr]}:${i}`}
-                                                                value={i}
-                                                            >
-                                                                {v.lemma} (
-                                                                {mkAltLabelPosInfo(
-                                                                    v
-                                                                )}
-                                                                )
-                                                            </option>
-                                                        ),
-                                                        queryMatches
-                                                    )}
-                                                </select>
-                                            ) : (
-                                                <span className="single">
-                                                    {
-                                                        List.head(queryMatches)
-                                                            .lemma
-                                                    }{' '}
-                                                    (
-                                                    {mkAltLabelPosInfo(
-                                                        List.head(queryMatches)
-                                                    )}
-                                                    )
-                                                </span>
-                                            )}
-                                        </div>
-                                    ),
-                                    props.matches
-                                )}
-                                <div className="buttons">
-                                    <button
-                                        className="wag-button wag-button-primary"
-                                        type="button"
-                                        onClick={handleConfirmModalSelection}
-                                        aria-label={ut.translate(
-                                            'global__aria_search_btn'
-                                        )}
-                                    >
-                                        {ut.translate(
-                                            'global__modal_variants_confirm_btn'
-                                        )}
-                                    </button>
-                                </div>
-                            </div>
-                        </globalComponents.ModalBox>
+                        <CmpVariantSelectionModal
+                            matches={props.matches}
+                            modalSelections={props.modalSelections}
+                            mainPosAttr={props.mainPosAttr}
+                        />
                     ) : null}
                     {numAmbig > 0 ? (
                         <a
