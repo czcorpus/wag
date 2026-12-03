@@ -210,13 +210,17 @@ const attachCalcStats = (wordData: WordData, pos: GramatikatPoS) => {
     pipe(
         wordData.lemmaData.variants,
         List.forEach((v) => {
-            const tagValues = List.map(
-                (x: { cat: string; val: any }) => x.val,
-                v.valComb
-            );
-            const tag = tagValues.join(' ');
+            // Note: summaries for a frame do not contain the frame categories
+            // (e.g. gender for nouns) while variants do, so we match only
+            // on the categories present in a summary.
+            const variantVals = valCombToDict(v.valComb);
             const summary = List.find(
-                (s) => s.valComb.join(' ') === tag,
+                (s) =>
+                    !List.empty(s.valComb) &&
+                    List.every(
+                        (sv) => variantVals[sv.cat] === String(sv.val),
+                        s.valComb
+                    ),
                 wordData.posData.summaries
             );
 
@@ -280,27 +284,19 @@ export function eachQueryHasSupportedVariant(
     );
 }
 
-export function remapTagValueOrder(ourOrder: Array<GramatikatCatSet>): {
-    [prop: string]: number;
+/**
+ * Convert a list of category-value pairs into a dictionary
+ * (category => value). This should be used instead of
+ * relying on the order of items as the API returns them in its
+ * own fixed order which does not have to match the requested one.
+ */
+export function valCombToDict(valComb: Array<ValComb>): {
+    [cat: string]: string;
 } {
-    const apiPropOrder = [
-        'tense',
-        'gender',
-        'number',
-        'case',
-        'degree',
-        'polarity',
-        'mood',
-        'person',
-        'voice',
-        'aspect',
-    ];
     return pipe(
-        ourOrder,
+        valComb,
         List.filter((v) => !!v),
-        List.map((v) => tuple(v, apiPropOrder.indexOf(v))),
-        List.sortedBy(([, idx]) => idx),
-        List.map(([v], i) => tuple(v, i)),
+        List.map((v) => tuple(v.cat, String(v.val))),
         Dict.fromEntries()
     );
 }
@@ -578,21 +574,27 @@ export class GramatikatModel extends TileStatefulModel<GramatikatState> {
         if (isErrorLemmaInfo(lemmaInfo)) {
             return null; // todo
         }
-        // we need to regroup valComb and frameInfo
+        const frame = lemmaInfo.frameInfos[frameIdx];
+        // we attach frame categories (e.g. gender for nouns) to each valComb
+        // so views can access all the categories (by name - see valCombToDict)
         List.forEach((item) => {
-            const restoredCats: Array<ValComb> = List.repeat(
-                (i) => undefined,
-                List.size(item.valComb) +
-                    List.size(lemmaInfo.frameInfos[frameIdx].frameValComb)
-            );
-            List.forEach((v, i) => {
-                restoredCats[resp.catComb[i][1]] = v;
-            }, item.valComb);
-            List.forEach((v, i) => {
-                restoredCats[resp.frameCatComb[i][1]] = v;
-            }, lemmaInfo.frameInfos[frameIdx].frameValComb);
-            item.valComb = restoredCats;
-        }, lemmaInfo.frameInfos[frameIdx].valCombInfos);
+            item.valComb = [...item.valComb, ...frame.frameValComb];
+        }, frame.valCombInfos);
+
+        // PoS info contains all the frame groups (e.g. all the genders)
+        // while lemma info contains only frames available for the lemma,
+        // so we must match them by frame values, not by index.
+        const frameVals = valCombToDict(frame.frameValComb);
+        const posFrame = List.find(
+            (g) =>
+                List.size(g.frameValComb || []) ===
+                    List.size(frame.frameValComb) &&
+                List.every(
+                    (fv) => frameVals[fv.cat] === String(fv.val),
+                    g.frameValComb || []
+                ),
+            resp.posInfo.frameGroupInfos
+        );
         const tmp = {
             lemmaData: {
                 totalFreq: lemmaInfo.frameInfos[frameIdx].size,
@@ -607,7 +609,7 @@ export class GramatikatModel extends TileStatefulModel<GramatikatState> {
                 ).join(', '),
             },
             posData: {
-                summaries: resp.posInfo.frameGroupInfos[frameIdx].valCombInfos,
+                summaries: posFrame ? posFrame.valCombInfos : [],
             },
             pos: resp.pos,
             missingPos: resp.isAmbiguousPos,

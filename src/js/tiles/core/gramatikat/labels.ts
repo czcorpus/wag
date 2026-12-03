@@ -98,14 +98,21 @@ const aspectTagToLabel: LabelGenerator = (tag, tagElm = 0): string => {
     );
 };
 
+const personTagToLabel: LabelGenerator = (tag, tagElm = 0): string => {
+    return (
+        {
+            '1': 'gramatikat__person_1',
+            '2': 'gramatikat__person_2',
+            '3': 'gramatikat__person_3',
+        }[tag.split('-')[tagElm]] || '??'
+    );
+};
+
 const moodTagToLabel: LabelGenerator = (tag, tagElm = 0): string => {
     return (
         {
-            I: 'gramatikat_indicative',
-            D: 'gramatikat_directive',
-            O: 'gramatikat_passive',
-            F: 'gramatikat_infinitive',
-            T: 'gramatikat_transgressive',
+            D: 'gramatikat_indicative',
+            I: 'gramatikat_directive',
             C: 'gramatikat_conditional',
         }[tag.split('-')[tagElm]] || '??'
     );
@@ -126,7 +133,7 @@ export const gramPropTolabelGen = (prop: GramatikatCatSet): LabelGenerator => {
         case 'number':
             return numberTagToLabel;
         case 'person':
-            return (s) => s; // TODO
+            return personTagToLabel;
         case 'polarity':
             return polarityTagToLabel;
         case 'tense':

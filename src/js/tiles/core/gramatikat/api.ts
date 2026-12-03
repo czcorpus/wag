@@ -53,13 +53,17 @@ export type GramatikatGender = 'F' | 'I' | 'M' | 'N';
 
 export type GramatikatDegree = '1' | '2' | '3';
 
-export type GramatikatPolarity = 'P' | 'N';
+export type GramatikatPolarity = 'A' | 'N';
 
 export type GramatikatTense = 'F' | 'P' | 'R' | 'B' | 'Q';
 
 export type GramatikatAspect = 'I' | 'P' | 'B';
 
-export type GramatikatMood = 'I' | 'D' | 'O' | 'F' | 'T' | 'C';
+/**
+ * D = indicative, I = imperative, C = conditional, '-' = not expressed
+ * (non-finite forms - infinitive, transgressive, passive participle)
+ */
+export type GramatikatMood = 'D' | 'I' | 'C' | '-';
 
 // "gender" "number" "case" "degree" "polarity" "mood" "tense" "person" "voice" "aspect"
 
@@ -105,6 +109,8 @@ export const posCatToValSet = (cat: GramatikatCatSet): Array<string> => {
             return ['A', 'N'];
         case 'aspect':
             return ['I', 'P', 'B'];
+        case 'person':
+            return ['1', '2', '3'];
         default:
             return [];
     }
@@ -161,12 +167,12 @@ export interface Summary {
     quartile2: number;
     quartile3: number;
     upperWhisker: number;
-    valComb: Tag;
+    valComb: Array<ValComb>;
 }
 
 export interface PosInfoResponse {
     frameGroupInfos: Array<{
-        frameValComb: any;
+        frameValComb: Array<ValComb>;
         valCombInfos: Array<Summary>;
     }>;
 }
