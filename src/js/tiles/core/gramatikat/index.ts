@@ -117,106 +117,53 @@ export class GramatikatTile implements ITileProvider {
                             {
                                 conf: {
                                     label: appServices.translate(
-                                        'gramatikat_result_type_number_case'
-                                    ),
-                                    columnsProps: ['polarity', 'tense'],
-                                    activeGroupedColVals: {},
-                                    switchableGroupColVals: false,
-                                    columnsTags: [
-                                        'A-P',
-                                        'A-R',
-                                        'A-F',
-                                        'A-B',
-                                        'A-Q',
-                                        'N-P',
-                                        'N-R',
-                                        'N-F',
-                                        'N-B',
-                                        'N-Q',
-                                    ],
-                                    rowsProp: 'number',
-                                    rowsTags: ['S', 'P', 'D'],
-                                },
-                                isActive: true,
-                            },
-                            {
-                                conf: {
-                                    label: appServices.translate(
                                         'gramatikat_result_type_mood'
                                     ),
                                     columnsProps: [undefined, 'mood'],
                                     activeGroupedColVals: {},
                                     switchableGroupColVals: false,
-                                    columnsTags: [
-                                        '-I',
-                                        '-D',
-                                        '-O',
-                                        '-F',
-                                        '-T',
-                                        '-C',
-                                    ],
+                                    columnsTags: ['-D', '-I', '-C'],
                                     rowsTags: [],
                                     rowsProp: undefined,
                                 },
                                 isActive: false,
+                            },
+                            {
+                                conf: {
+                                    label: appServices.translate(
+                                        'gramatikat_result_type_num_person'
+                                    ),
+                                    columnsProps: [undefined, 'person'],
+                                    activeGroupedColVals: {},
+                                    switchableGroupColVals: false,
+                                    columnsTags: ['-1', '-2', '-3'],
+                                    rowsProp: 'number',
+                                    rowsTags: ['S', 'P'],
+                                },
+                                isActive: true,
                             },
                         ],
                         adjectives: [
                             {
                                 conf: {
                                     label: appServices.translate(
-                                        'gramatikat_result_type_deg_gend_case'
+                                        'gramatikat_result_type_gend_neg'
                                     ),
-                                    columnsProps: ['degree', 'gender'],
-                                    activeGroupedColVals: { '1': true },
-                                    switchableGroupColVals: true,
-                                    columnsTags: [
-                                        '1-M',
-                                        '1-F',
-                                        '1-I',
-                                        '1-N',
-                                        '2-M',
-                                        '2-F',
-                                        '2-I',
-                                        '2-N',
-                                        '3-M',
-                                        '3-F',
-                                        '3-I',
-                                        '3-N',
-                                    ],
-                                    rowsProp: 'case',
-                                    rowsTags: [
-                                        '1',
-                                        '2',
-                                        '3',
-                                        '4',
-                                        '5',
-                                        '6',
-                                        '7',
-                                    ],
+                                    columnsProps: [undefined, 'gender'],
+                                    activeGroupedColVals: {},
+                                    switchableGroupColVals: false,
+                                    columnsTags: ['-M', '-I', '-F', '-N'],
+                                    rowsProp: 'polarity',
+                                    rowsTags: ['A', 'N'],
                                 },
                                 isActive: true,
-                            },
-                            {
-                                conf: {
-                                    label: appServices.translate(
-                                        'gramatikat_result_type_gender'
-                                    ),
-                                    columnsProps: [null, 'gender'],
-                                    activeGroupedColVals: { '1': true },
-                                    switchableGroupColVals: false,
-                                    columnsTags: ['-M', '-I', '-N', '-F'],
-                                    rowsProp: 'degree',
-                                    rowsTags: ['1', '2', '3'],
-                                },
-                                isActive: false,
                             },
                         ],
                         nouns: [
                             {
                                 conf: {
                                     label: appServices.translate(
-                                        'gramatikat_result_type_gend_num_case'
+                                        'gramatikat_result_type_number_case'
                                     ),
                                     columnsProps: ['gender', 'number'],
                                     activeGroupedColVals: {},
@@ -224,16 +171,12 @@ export class GramatikatTile implements ITileProvider {
                                     columnsTags: [
                                         'M-S',
                                         'M-P',
-                                        'M-D',
-                                        'F-S',
-                                        'F-P',
-                                        'F-D',
                                         'I-S',
                                         'I-P',
-                                        'I-D',
+                                        'F-S',
+                                        'F-P',
                                         'N-S',
                                         'N-P',
-                                        'N-D',
                                     ],
                                     rowsTags: [
                                         '1',

@@ -25,7 +25,7 @@ import {
     getHeatmapConfList,
     GramatikatModel,
     HeatmapConfig,
-    remapTagValueOrder,
+    valCombToDict,
     UncommonValue,
     WordData,
 } from '../model.js';
@@ -80,29 +80,16 @@ export function init(
         pos: GramatikatPoS;
         heatmapConf: HeatmapConfig;
     }> = ({ tileId, lemmaData, pos, heatmapConf }) => {
-        const propPosMap = remapTagValueOrder([
-            ...heatmapConf.conf.columnsProps,
-            heatmapConf.conf.rowsProp,
-        ]);
         const [, , variantMap] = pipe(
             lemmaData.variants,
             List.filter((v) => v.prop > 0),
             List.foldl(
                 ([minVal, maxVal, mapping], variant) => {
-                    const valCombValues = List.map(
-                        (x: { cat: string; val: any }) => x.val,
-                        variant.valComb
-                    );
-                    const col1 =
-                        valCombValues[
-                            propPosMap[heatmapConf.conf.columnsProps[0]]
-                        ];
-                    const col2 =
-                        valCombValues[
-                            propPosMap[heatmapConf.conf.columnsProps[1]]
-                        ];
+                    const vals = valCombToDict(variant.valComb);
+                    const col1 = vals[heatmapConf.conf.columnsProps[0]];
+                    const col2 = vals[heatmapConf.conf.columnsProps[1]];
                     const row = heatmapConf.conf.rowsProp
-                        ? valCombValues[propPosMap[heatmapConf.conf.rowsProp]]
+                        ? vals[heatmapConf.conf.rowsProp]
                         : '';
                     const key = heatmapConf.conf.columnsProps[0]
                         ? `${col1}-${col2}-${row}`

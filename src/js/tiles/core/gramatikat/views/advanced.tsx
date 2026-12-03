@@ -22,7 +22,7 @@ import { GlobalComponents } from '../../../../views/common/index.js';
 import {
     GramatikatModel,
     HeatmapConfig,
-    remapTagValueOrder,
+    valCombToDict,
     WordData,
 } from '../model.js';
 import * as React from 'react';
@@ -134,23 +134,14 @@ export function init(
     }) => {
         const activeConf = List.find((v) => v.isActive, heatmapConfigs);
 
-        const propPosMap = remapTagValueOrder([
-            ...activeConf.conf.columnsProps,
-            activeConf.conf.rowsProp,
-        ]);
-
         // Group variants by the first column property to enable filtering
         const groupedVariants = pipe(
             lemmaData.variants.filter((v) => v['mean'] !== undefined),
-            List.groupBy((v) => {
-                const valCombValues = List.map(
-                    (x: { cat: string; val: any }) => x.val,
-                    v.valComb
-                );
-                return String(
-                    valCombValues[propPosMap[activeConf.conf.columnsProps[0]]]
-                );
-            })
+            List.groupBy((v) =>
+                String(
+                    valCombToDict(v.valComb)[activeConf.conf.columnsProps[0]]
+                )
+            )
         );
 
         // Filter variants based on active grouped column values
