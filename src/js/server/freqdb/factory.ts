@@ -42,7 +42,7 @@ export function createInstance(
         case FreqDBType.KORPUSDB:
             return new KorpusFreqDB(connPath, apiServices, options);
         case FreqDBType.FRODO:
-            return new FrodoClient(connPath, corpusSize, apiServices);
+            return new FrodoClient(connPath, corpusSize, apiServices, options);
         default:
             throw new Error(`Frequency database ${dbType} is not supported`);
     }

@@ -1,6 +1,6 @@
 import { map, Observable, of as rxOf, tap } from 'rxjs';
 import { IApiServices, IAppServices } from '../../../appServices.js';
-import { MainPosAttrValues } from '../../../conf/index.js';
+import { FreqDbOptions, MainPosAttrValues } from '../../../conf/index.js';
 import { IFreqDB } from '../freqdb.js';
 import {
     calcFreqBand,
@@ -62,10 +62,18 @@ export class FrodoClient implements IFreqDB {
 
     private readonly corpusSize: number;
 
-    constructor(apiURL: string, corpusSize: number, apiServices: IApiServices) {
+    private readonly urlArgs: { [key: string]: string };
+
+    constructor(
+        apiURL: string,
+        corpusSize: number,
+        apiServices: IApiServices,
+        options: FreqDbOptions
+    ) {
         this.apiURL = apiURL;
         this.corpusSize = corpusSize;
         this.apiServices = apiServices;
+        this.urlArgs = options?.urlArgs || {};
     }
 
     findSuggestions(
@@ -75,7 +83,7 @@ export class FrodoClient implements IFreqDB {
         return serverHttpRequest<HTTPNgramResponse>({
             url: urlJoin(this.apiURL, `search`, word),
             method: HTTP.Method.GET,
-            params: {},
+            params: this.urlArgs,
         }).pipe(map((resp) => resp.suggestions || []));
     }
 
@@ -89,7 +97,7 @@ export class FrodoClient implements IFreqDB {
         return serverHttpRequest<HTTPNgramResponse>({
             url: urlJoin(this.apiURL, `search`, word),
             method: HTTP.Method.GET,
-            params: {},
+            params: this.urlArgs,
         }).pipe(
             map((resp) =>
                 pipe(
