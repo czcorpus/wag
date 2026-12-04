@@ -644,11 +644,11 @@ export const MenuTabs = styled.div<{ theme: Theme }>`
                 align-items: center;
                 cursor: pointer;
                 text-decoration: none;
-                color: ${(props) => props.theme.colorSecondaryText};
+                color: ${(props) => props.theme.switchLinkColor};
             }
 
             a:hover {
-                color: ${(props) => props.theme.colorLogoBlue};
+                color: ${(props) => props.theme.switchLinkHoverColor};
             }
         }
 
@@ -656,7 +656,7 @@ export const MenuTabs = styled.div<{ theme: Theme }>`
             display: flex;
             align-items: center;
             font-size: 1.5em;
-            color: ${(props) => props.theme.colorLogoBlue};
+            color: ${(props) => props.theme.switchLinkCurrentColor};
         }
 
         .item.current a::after {
@@ -666,7 +666,7 @@ export const MenuTabs = styled.div<{ theme: Theme }>`
             right: 10px;
             bottom: 0;
             height: 2px;
-            background-color: ${(props) => props.theme.colorLogoBlue};
+            background-color: ${(props) => props.theme.switchLinkCurrentColor};
             transform: translateY(3px);
         }
     }

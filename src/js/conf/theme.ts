@@ -115,6 +115,10 @@ export interface ColorTheme<T = any> extends ColorThemeIdent {
      */
     indexPosition?: string;
 
+    switchLinkColor?: string;
+    switchLinkHoverColor?: string;
+    switchLinkCurrentColor?: string;
+
     extraTheme?: T;
 }
 
