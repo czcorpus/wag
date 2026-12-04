@@ -545,6 +545,7 @@ export interface ServerConf {
         port: number;
         urlRootPath: string;
         webSocketURL?: string;
+        clientOnlyRendering?: boolean;
     };
     freqDB: WordDbConf;
     toolbar: ToolbarDef;
