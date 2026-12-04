@@ -31,6 +31,7 @@ export interface ConcLoadedPayload {
 
 export interface PartialDataPayload extends SubqueryPayload {
     resp: ConcResponse;
+    isPlainConc: boolean;
 }
 
 export function isConcLoadedPayload(p: any): p is ConcLoadedPayload {

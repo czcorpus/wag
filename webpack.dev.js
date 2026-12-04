@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'url';
 import path from 'path';
+import webpack from 'webpack';
 import * as build from './build.js';
 
 
@@ -118,6 +119,9 @@ export default (env) => ({
         liveReload: false
     },
     plugins: [
-        new build.ProcTranslationsPlugin(SRC_PATH, DIST_PATH, CONF, {cleanupTempDir: false})
+        new build.ProcTranslationsPlugin(SRC_PATH, DIST_PATH, CONF, {cleanupTempDir: false}),
+        new webpack.DefinePlugin({
+            __CLIENT_ONLY_RENDERING__: JSON.stringify(!!(CONF.develServer || {}).clientOnlyRendering)
+        })
     ]
 });

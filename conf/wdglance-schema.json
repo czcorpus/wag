@@ -222,6 +222,15 @@
                 "svgLogoFilter": {
                     "type": "string"
                 },
+                "switchLinkColor": {
+                    "type": "string"
+                },
+                "switchLinkCurrentColor": {
+                    "type": "string"
+                },
+                "switchLinkHoverColor": {
+                    "type": "string"
+                },
                 "textInputBackgroundColor": {
                     "type": "string"
                 },

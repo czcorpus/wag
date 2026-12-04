@@ -167,6 +167,9 @@
         },
         "develServer": {
             "properties": {
+                "clientOnlyRendering": {
+                    "type": "boolean"
+                },
                 "host": {
                     "type": "string"
                 },
