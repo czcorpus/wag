@@ -450,6 +450,7 @@ export class MergeCorpFreqModel extends TileStatelessModel<MergeCorpFreqModelSta
         streaming: IDataStreaming,
         seDispatch: SEDispatcher
     ): void {
+        const processedParts: { [queryIdx: number]: number } = {};
         new Observable<[Array<MQueryFreqArgs>, { queryIdx: number }]>(
             (observer) => {
                 try {
@@ -481,14 +482,16 @@ export class MergeCorpFreqModel extends TileStatelessModel<MergeCorpFreqModelSta
                         { queryIdx }
                     )
                 ),
-                concatMap(([resp, pass]) =>
-                    rxOf(
+                concatMap(([resp, pass]) => {
+                    const processed = processedParts[pass.queryIdx] || 0;
+                    processedParts[pass.queryIdx] = List.size(resp);
+                    return rxOf(
                         ...List.map(
                             (item, sourceIdx) => tuple(sourceIdx, item, pass),
                             resp
-                        )
-                    )
-                ),
+                        ).slice(processed)
+                    );
+                }),
                 map(([sourceIdx, resp, pass]) =>
                     tuple(
                         sourceIdx,
