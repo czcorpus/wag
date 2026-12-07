@@ -28,14 +28,10 @@ if (
 
 import { ActionDispatcher, ViewUtils } from 'kombo';
 import * as React from 'react';
-import { hydrateRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import { fromEvent, Observable } from 'rxjs';
 import { debounceTime, map } from 'rxjs/operators';
-import {
-    findIdenticalMatches,
-    QueryType,
-    RecognizedQueries,
-} from '../query/index.js';
+import { findIdenticalMatches, RecognizedQueries } from '../query/index.js';
 import translations from 'translations';
 
 import { IAppServices, AppServices } from '../appServices.js';
@@ -128,7 +124,11 @@ function mountReactComponent({
         supportsExactFormSearch,
         onMount,
     });
-    const root = hydrateRoot(mountElement, rootComp);
+    const root =
+        typeof __CLIENT_ONLY_RENDERING__ !== 'undefined' &&
+        __CLIENT_ONLY_RENDERING__
+            ? createRoot(mountElement)
+            : hydrateRoot(mountElement, rootComp);
     root.render(rootComp);
 }
 

@@ -278,6 +278,7 @@ export class ConcordanceTileModel extends TileStatefulModel<ConcordanceTileState
                 state.concordances = createInitialLinesData(
                     state.currQueryMatches.length
                 );
+                state.backlinks = List.map((_) => null, state.currQueryMatches);
                 state.isBusy = true;
                 state.error = null;
             });
@@ -316,7 +317,10 @@ export class ConcordanceTileModel extends TileStatefulModel<ConcordanceTileState
                                 action.payload.resp.alignedCorpname;
                             state.viewMode = ViewMode.ALIGN;
                         }
-                        if (state.backlinks[action.payload.queryIdx] === null) {
+                        if (
+                            action.payload.isPlainConc &&
+                            state.backlinks[action.payload.queryIdx] === null
+                        ) {
                             state.backlinks[action.payload.queryIdx] =
                                 this.concApi.getBacklink(
                                     action.payload.queryIdx
@@ -591,7 +595,7 @@ export class ConcordanceTileModel extends TileStatefulModel<ConcordanceTileState
     private loadViaDefaultApi(
         streaming: IDataStreaming,
         queryMatches: Array<QueryMatch>
-    ): Observable<[ConcResponse, number]> {
+    ): Observable<[ConcResponse, number, boolean]> {
         return new Observable<[ConcApiArgs | null, number]>((observer) => {
             try {
                 pipe(
@@ -614,13 +618,24 @@ export class ConcordanceTileModel extends TileStatefulModel<ConcordanceTileState
             }
         }).pipe(
             mergeMap(([args, queryIdx]) =>
-                this.appServices.callAPI(
-                    this.concApi,
-                    streaming,
-                    this.tileId,
-                    queryIdx,
-                    args
-                )
+                this.appServices
+                    .callAPI(
+                        this.concApi,
+                        streaming,
+                        this.tileId,
+                        queryIdx,
+                        args
+                    )
+                    .pipe(
+                        map(
+                            ([resp, queryIdx]) =>
+                                tuple(resp, queryIdx, true) as [
+                                    ConcResponse,
+                                    number,
+                                    boolean,
+                                ]
+                        )
+                    )
             )
         );
     }
@@ -662,7 +677,8 @@ export class ConcordanceTileModel extends TileStatefulModel<ConcordanceTileState
                                                         : undefined,
                                                 resultType: 'conc' as 'conc',
                                             },
-                                      0
+                                      0,
+                                      isConcResponse(resp)
                                   ) // TODO upgrade once we support cmp
                           )
                       )
@@ -670,15 +686,18 @@ export class ConcordanceTileModel extends TileStatefulModel<ConcordanceTileState
         );
     }
 
-    private getDataFromStream(data: Observable<[ConcResponse, number]>) {
+    private getDataFromStream(
+        data: Observable<[ConcResponse, number, boolean]>
+    ) {
         data.pipe(
-            tap(([resp, queryIdx]) => {
+            tap(([resp, queryIdx, isPlainConc]) => {
                 this.dispatchSideEffect<typeof Actions.PartialTileDataLoaded>({
                     name: Actions.PartialTileDataLoaded.name,
                     payload: {
                         tileId: this.tileId,
                         queryIdx,
                         resp,
+                        isPlainConc,
                     },
                 });
             }),

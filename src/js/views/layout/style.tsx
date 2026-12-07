@@ -259,19 +259,20 @@ export const GlobalStyle = (confTheme: Theme) => createGlobalStyle<{
                     margin: 0 0.2em;
                     padding: 0;
                     font-size: 1em;
-                    color: ${confTheme.colorDefaultText};
+                    color: ${confTheme.switchLinkColor};
                 }
 
                 button:hover {
-                    color: ${confTheme.colorLogoBlue};
+                    color: ${confTheme.switchLinkHoverColor};
                 }
 
                 button.current {
-                    box-shadow: 0 2px 0 0 ${confTheme.colorLogoBlue};
+                    box-shadow: 0 2px 0 0 ${confTheme.switchLinkCurrentColor};
                 }
 
                 .separ {
                     font-weight: bold;
+                    color: ${confTheme.switchLinkCurrentColor};
                 }
             }
         }
@@ -295,24 +296,25 @@ export const GlobalStyle = (confTheme: Theme) => createGlobalStyle<{
                     border: none;
                     background-color: transparent;
                     cursor: pointer;
-                    color: ${confTheme.colorLightText};
+                    color: ${confTheme.switchLinkColor};
                     padding: 0 0.2em;
                 }
 
                 button:hover {
-                    color: ${confTheme.colorLogoBlue};
+                    color: ${confTheme.switchLinkHoverColor};
                 }
 
                 button.current {
                     text-decoration: none;
                     border-style: solid;
                     border-width: 0 0 1px 0;
-                    border-color: ${confTheme.colorLogoBlue};
+                    border-color: ${confTheme.switchLinkCurrentColor};
                 }
             }
 
             li:not(:last-child):after {
-                content: '\\00a0|\\00a0'
+                content: '\\00a0|\\00a0';
+                color: ${confTheme.switchLinkCurrentColor};
             }
         }
     }

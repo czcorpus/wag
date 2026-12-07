@@ -128,6 +128,12 @@ export class Theme<T = any> {
 
     public readonly indexPosition: string;
 
+    public readonly switchLinkColor: string;
+
+    public readonly switchLinkHoverColor: string;
+
+    public readonly switchLinkCurrentColor: string;
+
     public readonly tileBackgroundColor: string | undefined;
 
     public readonly tileHeadingSeparColor: string;
@@ -312,6 +318,12 @@ export class Theme<T = any> {
         this.indexBorderStyle =
             confSrc.indexBorderStyle || this.textInputBorderStyle;
         this.indexPosition = confSrc.indexPosition || '1em';
+        this.switchLinkColor =
+            confSrc.switchLinkColor || this.colorSecondaryText;
+        this.switchLinkHoverColor =
+            confSrc.switchLinkHoverColor || this.colorLogoBlue;
+        this.switchLinkCurrentColor =
+            confSrc.switchLinkCurrentColor || this.colorLogoBlue;
 
         this.oddDataLineBackgroundColor =
             confSrc.oddDataLineBackgroundColor ||
