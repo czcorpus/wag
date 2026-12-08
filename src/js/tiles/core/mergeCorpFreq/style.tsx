@@ -19,9 +19,20 @@
  */
 
 import { styled } from 'styled-components';
+import { Theme } from '../../../page/theme.js';
 
-export const MergeCorpFreqBarTile = styled.div`
+export const MergeCorpFreqBarTile = styled.div<{ theme: Theme }>`
     min-height: 25em;
+
+    .axis-link:hover text {
+        text-decoration: underline;
+    }
+
+    .external-link-icon {
+        width: 100%;
+        height: 100%;
+        background-color: ${(props) => props.theme.colorDefaultLink};
+    }
 `;
 
 export const Tables = styled.div`

@@ -38,9 +38,6 @@ import { Actions } from './actions.js';
 import * as S from './style.js';
 import { SourceMappedDataRow } from './common.js';
 
-// @ts-ignore
-import SVGLink from '../../../../../assets/cnc-default/external-link.svg?inline';
-
 const CHART_LABEL_MAX_LEN = 20;
 
 export function init(
@@ -162,7 +159,12 @@ export function init(
             <g
                 transform={`translate(${props.x + props.width + 10}, ${props.y + 1}) scale(2)`}
             >
-                <SVGLink />
+                <foreignObject width={10} height={10}>
+                    <globComponents.SVGMaskIcon
+                        className="external-link-icon"
+                        src={ut.createStaticUrl('external-link.svg')}
+                    />
+                </foreignObject>
             </g>
         ) : null;
 
@@ -244,6 +246,7 @@ export function init(
                 <g transform={`translate(${x},${y})`}>
                     {data.isClickable && data.freq.length === 1 ? (
                         <a
+                            className="axis-link"
                             onClick={props.onBarClick(payload.index, 0)}
                             style={{ cursor: 'pointer' }}
                         >
@@ -251,14 +254,21 @@ export function init(
                                 x={0}
                                 y={0}
                                 dy={5}
-                                dx={-20}
+                                dx={-12.5}
                                 textAnchor="end"
                                 fill={theme.chartTextColor}
                             >
                                 {payload.value}
                             </text>
-                            <g transform={`translate(-15, -8) scale(1.5)`}>
-                                <SVGLink />
+                            <g transform={`translate(-11, -10)`}>
+                                <foreignObject width={11} height={11}>
+                                    <globComponents.SVGMaskIcon
+                                        className="external-link-icon"
+                                        src={ut.createStaticUrl(
+                                            'external-link.svg'
+                                        )}
+                                    />
+                                </foreignObject>
                             </g>
                         </a>
                     ) : (
