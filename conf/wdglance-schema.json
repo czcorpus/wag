@@ -659,6 +659,24 @@
             ],
             "type": "string"
         },
+        "SystemThemesConf": {
+            "properties": {
+                "dark": {
+                    "type": "string"
+                },
+                "isDefault": {
+                    "type": "boolean"
+                },
+                "light": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "dark",
+                "light"
+            ],
+            "type": "object"
+        },
         "TileConf": {
             "description": "A configuration for a tile\nprovided by hosting page",
             "properties": {
@@ -896,6 +914,10 @@
         },
         "runtimeAssetsUrl": {
             "type": "string"
+        },
+        "systemThemes": {
+            "$ref": "#/definitions/SystemThemesConf",
+            "description": "If defined, the theme selection offers an additional item\napplying one of the themes based on the system light/dark mode."
         },
         "tiles": {
             "anyOf": [

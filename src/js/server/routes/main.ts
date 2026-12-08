@@ -41,6 +41,7 @@ import {
     errorUserConf,
     isTileDBConf,
     THEME_COOKIE_NAME,
+    ThemeSelection,
     getThemeList,
     getAppliedThemeConf,
     UserQuery,
@@ -66,6 +67,7 @@ import {
     renderResult,
     fetchUrlParamArray,
     clientIsLikelyMobile,
+    getThemeSelection,
 } from './common.js';
 import { maxQueryWordsForQueryType } from '../../conf/validation.js';
 import { Actions } from '../../models/actions.js';
@@ -84,7 +86,7 @@ interface MkRuntimeClientConfArgs {
     conf: ClientStaticConf;
     serverConf: ServerConf;
     colors: ColorsConf;
-    themeId: string;
+    theme: ThemeSelection;
     appServices: IAppServices;
     queryType: QueryType;
     lemmatizationLevel: LemmatizationLevel;
@@ -164,7 +166,7 @@ export function mkRuntimeClientConf({
     conf,
     serverConf,
     colors,
-    themeId,
+    theme,
     appServices,
     queryType,
     lemmatizationLevel,
@@ -234,7 +236,9 @@ export function mkRuntimeClientConf({
                     typeof conf.dataReadability === 'string'
                         ? { metadataMapping: {}, commonStructures: {} }
                         : conf.dataReadability,
-                colors: getAppliedThemeConf(colors, themeId),
+                colors: getAppliedThemeConf(colors, theme.themeId),
+                themeSelection: theme.selected,
+                systemThemes: conf.systemThemes,
                 colorThemes: List.map(
                     (v) => ({
                         themeId: v.themeId,
@@ -245,7 +249,7 @@ export function mkRuntimeClientConf({
                             ? appServices.importExternalMessage(v.description)
                             : '',
                     }),
-                    getThemeList(colors)
+                    getThemeList(colors, conf.systemThemes)
                 ),
                 dataStreamingUrl: conf.dataStreamingUrl,
                 dataStreamingCache: !!conf.dataStreamingCache,
@@ -588,7 +592,7 @@ export function queryAction({
                         conf: services.clientConf,
                         serverConf: services.serverConf,
                         colors: services.colors,
-                        themeId: req.cookies[THEME_COOKIE_NAME] || '',
+                        theme: getThemeSelection(req, services),
                         appServices,
                         queryType,
                         lemmatizationLevel,
@@ -770,10 +774,7 @@ export function queryAction({
                 });
 
                 const currTheme = new Theme(
-                    getAppliedThemeConf(
-                        services.colors,
-                        req.cookies[THEME_COOKIE_NAME]
-                    ),
+                    runtimeConf.colors,
                     runtimeConf.logo
                 );
 
