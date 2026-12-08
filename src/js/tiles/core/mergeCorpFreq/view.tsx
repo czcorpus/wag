@@ -39,7 +39,7 @@ import * as S from './style.js';
 import { SourceMappedDataRow } from './common.js';
 
 // @ts-ignore
-import SVGLink from '../../../../../assets/external-link.svg?inline';
+import SVGLink from '../../../../../assets/cnc-default/external-link.svg?inline';
 
 const CHART_LABEL_MAX_LEN = 20;
 

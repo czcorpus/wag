@@ -20,11 +20,10 @@ import cookieParser from 'cookie-parser';
 import express from 'express';
 import session from 'express-session';
 import path from 'path';
-import * as fs from 'fs';
 import translations from 'translations';
 import { forkJoin, of as rxOf, Observable } from 'rxjs';
 import { concatMap, map, tap } from 'rxjs/operators';
-import { Dict, Ident, List, pipe, tuple } from 'cnc-tskit';
+import { Dict, Ident, pipe, tuple } from 'cnc-tskit';
 import sessionFileStore from 'session-file-store';
 import { randomBytes } from 'crypto';
 import { fileURLToPath } from 'url';
@@ -83,25 +82,14 @@ function loadInstanceSwitchMenuConf(
 }
 
 function loadColorsConf(clientConf: ClientStaticConf): Observable<ColorsConf> {
-    if (typeof clientConf.colors === 'string') {
-        if (fs.lstatSync(clientConf.colors).isDirectory()) {
-            return loadThemesFromFiles(clientConf.colors).pipe(
-                map((configs) => {
-                    const defaultSrch = List.find((v) => v.isDefault, configs);
-                    return {
-                        default: defaultSrch
-                            ? defaultSrch.themeId
-                            : configs[0].themeId,
-                        themes: configs,
-                    } as ColorsConf;
-                })
-            );
-        } else {
-            return parseJsonConfig(clientConf.colors);
-        }
-    } else {
-        return rxOf(clientConf.colors);
+    if ('colors' in clientConf) {
+        console.warn(
+            `The "colors" configuration item is no longer supported and will be ignored. ` +
+                `Themes are always loaded from ${THEMES_DIR_PATH} ` +
+                `(use "disabledThemes" to hide some of them).`
+        );
     }
+    return loadThemesFromFiles(THEMES_DIR_PATH, clientConf.disabledThemes);
 }
 
 function loadDataReadabilityConf(
@@ -114,6 +102,8 @@ function loadDataReadabilityConf(
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+const THEMES_DIR_PATH = path.resolve(__dirname, '../../../conf/themes');
 
 forkJoin([
     // load core configs
@@ -172,10 +162,14 @@ forkJoin([
                                     ...generatePreviewTileConf(),
                                 })
                             );
-                            clientConf.colors = colors;
                             clientConf.dataReadability = dataReadability;
                             clientConf.instanceSwitchMenu = instanceSwitchMenu;
-                            return tuple(serverConf, clientConf, pkgInfo);
+                            return tuple(
+                                serverConf,
+                                clientConf,
+                                pkgInfo,
+                                colors
+                            );
                         }
                     ),
                     tap(
@@ -196,7 +190,7 @@ forkJoin([
         )
     )
     .subscribe({
-        next: ([serverConf, clientConf, pkgInfo]) => {
+        next: ([serverConf, clientConf, pkgInfo, colors]) => {
             const app = express();
             const FileStore = sessionFileStore(session);
             app.set('query parser', 'simple');
@@ -244,6 +238,7 @@ forkJoin([
             wdgRouter({
                 serverConf,
                 clientConf,
+                colors,
                 translations,
                 toolbar,
                 errorLog: logger,

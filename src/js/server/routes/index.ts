@@ -30,6 +30,7 @@ import { IFreqDB } from '../freqdb/freqdb.js';
 import {
     getLangFromCookie,
     createHelperServices,
+    getThemeIdFromCookie,
     mkPageReturnUrl,
     renderResult,
     getQueryValue,
@@ -87,6 +88,7 @@ export function errorPage({
     );
     const clientConfig = emptyClientConf(
         services.clientConf,
+        services.colors,
         req.cookies[THEME_COOKIE_NAME],
         (msg) => appServices.importExternalMessage(msg)
     );
@@ -157,7 +159,11 @@ function langSwitchError({
     messageArgs,
 }: LangSwitchErrorArgs): void {
     const uiLang = getLangFromCookie(req, services);
-    const [viewUtils, appServices] = createHelperServices(services, uiLang);
+    const [viewUtils, appServices] = createHelperServices(
+        services,
+        uiLang,
+        getThemeIdFromCookie(req, services)
+    );
     const error: [number, string] = [
         HTTP.Status.BadRequest,
         viewUtils.translate(messageKey, messageArgs),
@@ -185,7 +191,8 @@ export const wdgRouter = (services: Services) => (app: Express) => {
     app.get(HTTPAction.GET_LEMMAS, (req, res, next) => {
         const [, appServices] = createHelperServices(
             services,
-            getLangFromCookie(req, services)
+            getLangFromCookie(req, services),
+            getThemeIdFromCookie(req, services)
         );
         logAction({
             actionWriter: services.actionWriter,
@@ -239,7 +246,8 @@ export const wdgRouter = (services: Services) => (app: Express) => {
     app.post(HTTPAction.SET_UI_LANG, (req, res, next) => {
         const [, appServices] = createHelperServices(
             services,
-            getLangFromCookie(req, services)
+            getLangFromCookie(req, services),
+            getThemeIdFromCookie(req, services)
         );
         logAction({
             actionWriter: services.actionWriter,
@@ -287,6 +295,7 @@ export const wdgRouter = (services: Services) => (app: Express) => {
         const [viewUtils, appServices, dispatcher] = createHelperServices(
             services,
             uiLang,
+            getThemeIdFromCookie(req, services),
             'single'
         );
         queryAction({
@@ -354,6 +363,7 @@ export const wdgRouter = (services: Services) => (app: Express) => {
         const [viewUtils, appServices, dispatcher] = createHelperServices(
             services,
             uiLang,
+            getThemeIdFromCookie(req, services),
             'single'
         );
         queryAction({
@@ -379,7 +389,11 @@ export const wdgRouter = (services: Services) => (app: Express) => {
 
     app.get(`/${HTTPAction.EMBEDDED_SEARCH}:query`, (req, res, next) => {
         const uiLang = getLangFromCookie(req, services);
-        const [, appServices] = createHelperServices(services, uiLang);
+        const [, appServices] = createHelperServices(
+            services,
+            uiLang,
+            getThemeIdFromCookie(req, services)
+        );
         importQueryRequest({
             services,
             appServices,
@@ -434,6 +448,7 @@ export const wdgRouter = (services: Services) => (app: Express) => {
         const [viewUtils, appServices, dispatcher] = createHelperServices(
             services,
             uiLang,
+            getThemeIdFromCookie(req, services),
             'cmp'
         );
         queryAction({
@@ -459,6 +474,7 @@ export const wdgRouter = (services: Services) => (app: Express) => {
         const [viewUtils, appServices, dispatcher] = createHelperServices(
             services,
             uiLang,
+            getThemeIdFromCookie(req, services),
             'cmp'
         );
         queryAction({
@@ -486,6 +502,7 @@ export const wdgRouter = (services: Services) => (app: Express) => {
         const [viewUtils, appServices, dispatcher] = createHelperServices(
             services,
             uiLang,
+            getThemeIdFromCookie(req, services),
             'translat'
         );
         queryAction({
@@ -514,6 +531,7 @@ export const wdgRouter = (services: Services) => (app: Express) => {
         const [viewUtils, appServices, dispatcher] = createHelperServices(
             services,
             uiLang,
+            getThemeIdFromCookie(req, services),
             'cmp'
         );
         queryAction({
@@ -542,7 +560,11 @@ export const wdgRouter = (services: Services) => (app: Express) => {
             uiLang: uiLang,
             translations: services.translations,
             staticUrlCreator: (path) =>
-                services.clientConf.runtimeAssetsUrl + path,
+                urlJoin(
+                    services.clientConf.runtimeAssetsUrl,
+                    getThemeIdFromCookie(req, services),
+                    path
+                ),
             actionUrlCreator: (path, args) =>
                 services.clientConf.hostUrl + path + '?' + encodeArgs(args),
         });
@@ -661,7 +683,8 @@ export const wdgRouter = (services: Services) => (app: Express) => {
     app.post(HTTPAction.SET_THEME, (req, res) => {
         const [, appServices] = createHelperServices(
             services,
-            getLangFromCookie(req, services)
+            getLangFromCookie(req, services),
+            getThemeIdFromCookie(req, services)
         );
         logAction({
             actionWriter: services.actionWriter,
@@ -683,7 +706,8 @@ export const wdgRouter = (services: Services) => (app: Express) => {
     app.get(HTTPAction.SOURCE_INFO, (req, res) => {
         const [, appServices] = createHelperServices(
             services,
-            getLangFromCookie(req, services)
+            getLangFromCookie(req, services),
+            getThemeIdFromCookie(req, services)
         );
         logAction({
             actionWriter: services.actionWriter,
@@ -739,6 +763,7 @@ export const wdgRouter = (services: Services) => (app: Express) => {
         const [viewUtils, appServices, dispatcher] = createHelperServices(
             services,
             uiLang,
+            getThemeIdFromCookie(req, services),
             'cmp'
         );
         queryAction({
@@ -763,7 +788,11 @@ export const wdgRouter = (services: Services) => (app: Express) => {
 
     app.use(function (req, res, next) {
         const uiLang = getLangFromCookie(req, services);
-        const [viewUtils, appServices] = createHelperServices(services, uiLang);
+        const [viewUtils, appServices] = createHelperServices(
+            services,
+            uiLang,
+            getThemeIdFromCookie(req, services)
+        );
         const error: [number, string] = [
             HTTP.Status.NotFound,
             viewUtils.translate('global__action_not_found'),

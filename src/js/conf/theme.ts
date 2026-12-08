@@ -127,38 +127,83 @@ export interface ColorsConf {
     default: string;
 }
 
+/**
+ * Load color themes from a directory where each `*.json` file
+ * contains a single theme (ColorTheme). Files are processed in
+ * the alphabetical order of their names which also determines
+ * the order of themes in the UI theme selection.
+ *
+ * Files which cannot be parsed or do not contain a `themeId` are
+ * skipped (with an error logged). Themes with IDs listed in
+ * `disabledThemes` are skipped too.
+ *
+ * The default theme is the first enabled theme with `isDefault: true`,
+ * or the first enabled theme if no such theme is found.
+ */
 export function loadThemesFromFiles(
-    confDirPath: string
-): Observable<Array<ColorTheme>> {
-    return new Observable<Array<ColorTheme>>((observer) => {
+    confDirPath: string,
+    disabledThemes: Array<string> = []
+): Observable<ColorsConf> {
+    return new Observable<ColorsConf>((observer) => {
         fs.readdir(confDirPath, (err, files) => {
             if (err) {
                 observer.error(
-                    new Error(`Failed to read directory ${confDirPath}: ${err}`)
+                    new Error(
+                        `Failed to read themes directory ${confDirPath}: ${err}`
+                    )
                 );
                 return;
             }
 
-            const confSrch = pipe(
+            const allThemes = pipe(
                 files,
                 List.filter((file) => file.endsWith('.json')),
-                List.map((fPath) => {
-                    const filePath = path.join(confDirPath, fPath);
+                List.sortedAlphaBy((v) => v),
+                List.map((fName) => {
+                    const filePath = path.join(confDirPath, fName);
                     try {
-                        const data = fs.readFileSync(filePath, 'utf8');
-                        return JSON.parse(data) as ColorTheme;
+                        const data = JSON.parse(
+                            fs.readFileSync(filePath, 'utf8')
+                        ) as ColorTheme;
+                        if (!data || typeof data.themeId !== 'string') {
+                            console.error(
+                                `Skipping theme file ${filePath}: missing themeId`
+                            );
+                            return undefined;
+                        }
+                        return data;
                     } catch (e) {
-                        console.error(`Failed to parse ${filePath}: ${e}`);
+                        console.error(`Skipping theme file ${filePath}: ${e}`);
                         return undefined;
                     }
-                })
+                }),
+                List.filter((v) => v !== undefined)
             );
-            if (confSrch) {
-                observer.next(confSrch);
-                observer.complete();
-            } else {
-                observer.error(new Error('no matching file found'));
+
+            List.forEach((themeId) => {
+                if (!List.some((t) => t.themeId === themeId, allThemes)) {
+                    console.warn(
+                        `disabledThemes: unknown theme ID "${themeId}"`
+                    );
+                }
+            }, disabledThemes);
+
+            const themes = List.filter(
+                (t) => !disabledThemes.includes(t.themeId),
+                allThemes
+            );
+            if (List.empty(themes)) {
+                observer.error(
+                    new Error(`No enabled color theme found in ${confDirPath}`)
+                );
+                return;
             }
+            const defaultSrch = List.find((v) => v.isDefault, themes);
+            observer.next({
+                default: defaultSrch ? defaultSrch.themeId : themes[0].themeId,
+                themes,
+            });
+            observer.complete();
         });
     });
 }

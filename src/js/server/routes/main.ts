@@ -31,6 +31,7 @@ import {
     LemmatizationLevel,
 } from '../../query/index.js';
 import { QueryValidator } from '../../query/validation.js';
+import { ColorsConf } from '../../conf/theme.js';
 import {
     UserConf,
     ClientStaticConf,
@@ -82,6 +83,7 @@ import { GlobalComponents } from '../../views/common/index.js';
 interface MkRuntimeClientConfArgs {
     conf: ClientStaticConf;
     serverConf: ServerConf;
+    colors: ColorsConf;
     themeId: string;
     appServices: IAppServices;
     queryType: QueryType;
@@ -161,6 +163,7 @@ function generateReportingToken(
 export function mkRuntimeClientConf({
     conf,
     serverConf,
+    colors,
     themeId,
     appServices,
     queryType,
@@ -231,7 +234,7 @@ export function mkRuntimeClientConf({
                     typeof conf.dataReadability === 'string'
                         ? { metadataMapping: {}, commonStructures: {} }
                         : conf.dataReadability,
-                colors: getAppliedThemeConf(conf, themeId),
+                colors: getAppliedThemeConf(colors, themeId),
                 colorThemes: List.map(
                     (v) => ({
                         themeId: v.themeId,
@@ -242,7 +245,7 @@ export function mkRuntimeClientConf({
                             ? appServices.importExternalMessage(v.description)
                             : '',
                     }),
-                    getThemeList(conf)
+                    getThemeList(colors)
                 ),
                 dataStreamingUrl: conf.dataStreamingUrl,
                 dataStreamingCache: !!conf.dataStreamingCache,
@@ -584,6 +587,7 @@ export function queryAction({
                     mkRuntimeClientConf({
                         conf: services.clientConf,
                         serverConf: services.serverConf,
+                        colors: services.colors,
                         themeId: req.cookies[THEME_COOKIE_NAME] || '',
                         appServices,
                         queryType,
@@ -767,7 +771,7 @@ export function queryAction({
 
                 const currTheme = new Theme(
                     getAppliedThemeConf(
-                        services.clientConf,
+                        services.colors,
                         req.cookies[THEME_COOKIE_NAME]
                     ),
                     runtimeConf.logo
@@ -839,12 +843,13 @@ export function queryAction({
                 );
                 const clientConfig = emptyClientConf(
                     services.clientConf,
+                    services.colors,
                     req.cookies[THEME_COOKIE_NAME],
                     (msg) => appServices.importExternalMessage(msg)
                 );
                 const currTheme = new Theme(
                     getAppliedThemeConf(
-                        services.clientConf,
+                        services.colors,
                         req.cookies[THEME_COOKIE_NAME]
                     ),
                     clientConfig.logo

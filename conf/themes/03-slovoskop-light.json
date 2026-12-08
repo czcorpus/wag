@@ -1,0 +1,121 @@
+{
+    "themeId": "slovoskop-light",
+    "themeLabel": "slovoskop-light",
+    "isDefault": true,
+    "pageBackgroundColor": "#e4e3cc",
+    "tileBackgroundColor": "#fbfaf7",
+    "tileHeadingSeparColor": "rgba(0, 0, 0, 0.1)",
+    "tileBorderRadius": "0.5rem",
+    "tileShadow": "rgba(0, 0, 0, 0.2) 0.05rem 0.05rem 0.15rem 0.05rem, inset 0 0 24px rgba(0, 0, 0, 0.05)",
+    "tileEmptyStyle": [
+        "background-color: {{theme.pageBackgroundColor}}DD;",
+        "box-shadow: inset 0 0 24px rgba(0, 0, 0, .075);",
+        ".not-applicable { display: none !important; }"
+    ],
+    "tileFooterStyle": [
+        "background-color: {{theme.extraTheme.sourceColors.cnc}};",
+        "border-radius: {{theme.extraTheme.overlayBorderRadius}};",
+        "padding: 0.35rem 1rem;",
+        "float: right;",
+        "font-size: 0.9em;",
+        "&, .key { color: #414141 !important; }",
+        "a { color: #093B79 !important; font-weight: bold; }"
+    ],
+    "boxBorderStyle": "solid 1px #093B79",
+    "cmpCategory": [
+        "#2B2B2B",
+        "#4A4A4A",
+        "#666666",
+        "#808080",
+        "#3B3B3B",
+        "#575757",
+        "#737373",
+        "#8C8C8C"
+    ],
+    "category": [
+        "#3A6293",
+
+        "#BA0A2B",
+        "#797200",
+        "#051E3C",
+        "#933345",
+        "#5B5600",
+        "#6885A8"
+    ],
+    "scale": [
+        "#F80D39",
+        "#426692",
+        "#093B79",
+        "#790017",
+        "#797200",
+        "#F80D39",
+        "#426692",
+        "#093B79",
+        "#790017",
+        "#797200"
+    ],
+    "colorLogoBlue": "#CED8E4",
+    "colorLogoBlueShining": "#3466A4",
+    "colorInvertText": "#093B79",
+
+    "colorDefaultText": "#093B79",
+    "colorSecondaryText": "#093B79",
+    "colorInvertedSecondaryText": "#CED8E4",
+    "colorLightText": "#474747",
+    "colorDefaultLink": "#093B79",
+    "colorSuperlightGrey": "#efefef",
+
+    "colorLogoPink": "#BA0A2B",
+
+    "textInputBackgroundColor": "#ffffff",
+    "textInputBorderStyle": "solid 1px #093B79",
+
+    "oddDataLineBackgroundColor": "#093B7908",
+    "dataLineHighlightColor": "#6B8AAE44",
+
+    "lineChartColor1": "#3A6293",
+    "lineConfidenceAreaColor1": "#ced8e4",
+    "lineChartColor2": "#E2007A",
+    "lineConfidenceAreaColor2": "#eed4e2",
+    "categoryOther": "#494949",
+    "geoAreaSpotFillColor": "#3A6293",
+    "geoAreaSpotTextColor": "#FFFFFF",
+    "speakerBoxStyle": [
+        "border: none;",
+        "color: #FBFAF7 !important;",
+        "border-radius: {{theme.extraTheme.overlayBorderRadius}};",
+        "padding: 0.2em 1em;",
+        "&.empty { color: #111A25 !important; }"
+    ],
+
+    "queryFormInputWidth": "18rem",
+    "queryFormButtonBackgroundColor": "#093B79",
+    "queryFormButtonIconColor": "#ced8e4",
+    "queryFormButtonIconHoverColor": "#C2D3FC",
+
+    "switchLinkHoverColor": "#3A6293",
+    "switchLinkCurrentColor": "#426692",
+
+    "indexBorderStyle": "solid 1px #9DB1C9",
+    "indexPosition": "-4em",
+    "textInputFocusStyle": [
+        "border-color: {{theme.colorDefaultText}} !important;",
+        "box-shadow: 0 0 7px -2px {{theme.colorDefaultText}};"
+    ],
+
+    "extraTheme": {
+        "subtileBorderRadius": "0.5rem",
+        "overlayBorderRadius": "0.25rem",
+        "overlayColor": "#0000000f",
+        "lemmaColor": "#3F49DC",
+        "variantButtonColor": "#d4e2f4",
+        "subtileColors": {
+            "dicts": "#ebeff4",
+            "cnc": "#feecef"
+        },
+        "sourceColors": {
+            "dicts": "#CED8E4",
+            "cnc": "#FECFD7"
+        }
+    }
+}

@@ -224,7 +224,13 @@ export interface ClientStaticConf {
     maxTileErrors: number;
     homepage: HomepageConfI18n;
     htmlTitle?: { [lang: string]: string };
-    colors?: ColorsConf | string;
+
+    /**
+     * Color themes are always loaded from the `conf/themes` directory
+     * (one theme per JSON file). This allows an installation to hide
+     * some of them. Values are theme IDs (`themeId`).
+     */
+    disabledThemes?: Array<string>;
 
     // A list of URLs used to style specific content (e.g. HTML tiles)
     externalStyles?: Array<string>;
@@ -361,29 +367,30 @@ export function mergeToEmptyLayoutConf(other: LayoutsConfig): LayoutsConfig {
     };
 }
 
+/**
+ * Find a theme by its ID. If not found (or no ID is provided),
+ * the default theme is returned.
+ */
 export function getAppliedThemeConf(
-    conf: ClientStaticConf,
+    colors: ColorsConf,
     themeId?: string
-): ColorTheme | undefined {
+): ColorTheme {
     let ans: ColorTheme;
-    const colors = conf.colors;
-    if (typeof colors === 'object') {
-        if (themeId) {
-            ans = List.find((t) => t.themeId === themeId, colors.themes);
-        }
-        if (!ans) {
-            ans = List.find((t) => t.themeId === colors.default, colors.themes);
-        }
-        if (!ans) {
-            throw new Error('Color theme misconfiguration - no default found');
-        }
+    if (themeId) {
+        ans = List.find((t) => t.themeId === themeId, colors.themes);
+    }
+    if (!ans) {
+        ans = List.find((t) => t.themeId === colors.default, colors.themes);
+    }
+    if (!ans) {
+        throw new Error('Color theme misconfiguration - no default found');
     }
     return ans;
 }
 
-export function getThemeList(conf: ClientStaticConf): Array<ColorThemeIdent> {
+export function getThemeList(colors: ColorsConf): Array<ColorThemeIdent> {
     return pipe(
-        typeof conf.colors === 'string' ? [] : conf.colors.themes,
+        colors.themes,
         List.map((v) => ({
             themeId: v.themeId,
             themeLabel: v.themeLabel ? v.themeLabel : v.themeId,
@@ -418,6 +425,7 @@ export function mkLogoRuntimeConf(
 
 export function emptyClientConf(
     conf: ClientStaticConf,
+    colors: ColorsConf,
     themeId: string | undefined,
     importMessage: (msg: LocalizedConfMsg) => string
 ): ClientConf {
@@ -433,8 +441,8 @@ export function emptyClientConf(
             commonStructures: {},
         },
         onLoadInit: conf.onLoadInit || [],
-        colors: getAppliedThemeConf(conf, themeId),
-        colorThemes: getThemeList(conf),
+        colors: getAppliedThemeConf(colors, themeId),
+        colorThemes: getThemeList(colors),
         dataStreamingUrl: undefined,
         dataStreamingCache: false,
         tiles: {},

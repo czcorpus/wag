@@ -43,7 +43,6 @@
     },
     "layouts": "./conf/layouts.json",
     "tiles": "./conf/tiles.json",
-    "colors": "./conf/themes.json",
     "dbValuesMapping": {
         "syn2020": {
             "FIC: beletrie": "Beletrie",
