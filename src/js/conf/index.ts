@@ -410,7 +410,7 @@ export interface SystemThemesConf {
 }
 
 export interface ThemeSelection {
-    selected: string; // theme ID or SYSTEM_THEME_SELECTION
+    selected: string; // theme ID or SYSTEM_THEME_ID
     themeId: string; // applied theme ID
 }
 

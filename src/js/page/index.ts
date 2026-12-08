@@ -37,13 +37,7 @@ import translations from 'translations';
 import { IAppServices, AppServices } from '../appServices.js';
 import { encodeArgs, encodeURLParameters } from './ajax.js';
 import { ScreenProps } from './hostPage.js';
-import {
-    ClientConf,
-    UserConf,
-    HomepageTileConf,
-    SYSTEM_THEME_ID,
-    SYSTEM_THEME_COOKIE_NAME,
-} from '../conf/index.js';
+import { ClientConf, UserConf, HomepageTileConf } from '../conf/index.js';
 import { Actions } from '../models/actions.js';
 import { SystemNotifications } from './notifications.js';
 import { GlobalComponents } from '../views/common/index.js';
@@ -63,6 +57,7 @@ import { callWithExtraVal } from '../api/util.js';
 import { DataApi, SystemMessageType } from '../types.js';
 import { init as errPageInit, ErrPageProps } from '../views/error.js';
 import { Theme } from './theme.js';
+import { initSystemTheme } from './systemTheme.js';
 import urlJoin from 'url-join';
 
 interface MountArgs {
@@ -149,44 +144,6 @@ export const attachNumericTileIdents = (config: {
     return ans;
 };
 
-/**
- * If the theme is selected by the system light/dark mode, keep
- * the mode stored in a cookie (the server cannot detect it) and
- * reload the page in case a different theme should be applied.
- */
-function syncSystemColorScheme(config: ClientConf): void {
-    if (
-        config.themeSelection !== SYSTEM_THEME_ID ||
-        !config.systemThemes ||
-        !window.matchMedia
-    ) {
-        return;
-    }
-    const query = window.matchMedia('(prefers-color-scheme: dark)');
-    const getStoredScheme = () =>
-        pipe(
-            document.cookie.split(';'),
-            List.map((v) => v.trim().split('=')),
-            List.find(([k]) => k === SYSTEM_THEME_COOKIE_NAME)
-        )?.[1];
-    const sync = () => {
-        const scheme = query.matches ? 'dark' : 'light';
-        if (getStoredScheme() !== scheme) {
-            document.cookie = `${SYSTEM_THEME_COOKIE_NAME}=${scheme}; path=/; max-age=${5 * 365 * 24 * 3600}; SameSite=Lax`;
-            // reload only on a mode change to prevent a reload loop
-            // (and only if the cookie was really stored - cookies may be disabled)
-            if (
-                getStoredScheme() === scheme &&
-                config.systemThemes[scheme] !== config.colors?.themeId
-            ) {
-                window.location.reload();
-            }
-        }
-    };
-    sync();
-    fromEvent(query, 'change').subscribe(sync);
-}
-
 export function initClient(
     mountElement: HTMLElement,
     config: ClientConf,
@@ -194,7 +151,7 @@ export function initClient(
     suggestions: Array<string>,
     queryMatches: RecognizedQueries
 ): ActionDispatcher {
-    syncSystemColorScheme(config);
+    initSystemTheme(config);
     const dispatcher = new ActionDispatcher();
     const notifications = new SystemNotifications(dispatcher);
     const uiLangSel = userSession.uiLang || 'en-US';
