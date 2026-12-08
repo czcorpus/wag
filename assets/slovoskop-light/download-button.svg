@@ -1,96 +1,46 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<!-- Generator: Adobe Illustrator 16.0.0, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
-
-<svg
-   version="1.1"
-   id="Capa_1"
-   x="0px"
-   y="0px"
-   width="512px"
-   height="512px"
-   viewBox="0 0 433.5 433.5"
-   style="enable-background:new 0 0 433.5 433.5;"
-   xml:space="preserve"
-   sodipodi:docname="download-button.svg"
-   inkscape:version="1.1.2 (0a00cf5339, 2022-02-04)"
-   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
-   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
-   xmlns="http://www.w3.org/2000/svg"
-   xmlns:svg="http://www.w3.org/2000/svg"><defs
-   id="defs40" /><sodipodi:namedview
-   id="namedview38"
-   pagecolor="#ffffff"
-   bordercolor="#666666"
-   borderopacity="1.0"
-   inkscape:pageshadow="2"
-   inkscape:pageopacity="0.0"
-   inkscape:pagecheckerboard="0"
-   showgrid="false"
-   inkscape:zoom="1.4042969"
-   inkscape:cx="255.64395"
-   inkscape:cy="256"
-   inkscape:window-width="1862"
-   inkscape:window-height="1136"
-   inkscape:window-x="0"
-   inkscape:window-y="0"
-   inkscape:window-maximized="1"
-   inkscape:current-layer="Capa_1" />
-<g
-   id="g5"
-   style="stroke:none;stroke-opacity:1;fill:#009ee0;fill-opacity:1">
-	<g
-   id="file-download"
-   style="stroke:none;stroke-opacity:1;fill:#009ee0;fill-opacity:1">
-		<path
-   d="M395.25,153h-102V0h-153v153h-102l178.5,178.5L395.25,153z M38.25,382.5v51h357v-51H38.25z"
-   fill="#337ab7"
-   id="path2"
-   style="stroke:none;stroke-opacity:1;fill:#009ee0;fill-opacity:1" />
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 14.0.0, SVG Export Plug-In . SVG Version: 6.00 Build 43363)  -->
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg version="1.1"
+	 id="Capa_1" xmlns:svg="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" sodipodi:docname="download-button.svg" inkscape:version="1.1.2 (0a00cf5339, 2022-02-04)"
+	 xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="421.647px" height="512px"
+	 viewBox="45.176 0 421.647 512" enable-background="new 45.176 0 421.647 512" xml:space="preserve">
+<sodipodi:namedview  pagecolor="#ffffff" bordercolor="#666666" inkscape:zoom="1.4042969" borderopacity="1.0" showgrid="false" inkscape:cx="255.64395" id="namedview38" inkscape:cy="256" inkscape:pagecheckerboard="0" inkscape:window-maximized="1" inkscape:window-x="0" inkscape:pageopacity="0.0" inkscape:pageshadow="2" inkscape:window-y="0" inkscape:current-layer="Capa_1" inkscape:window-height="1136" inkscape:window-width="1862">
+	</sodipodi:namedview>
+<g id="g5">
+	<g id="file-download">
+		<path id="path2" fill="#6B8AAE" d="M466.823,180.706h-120.47V0H165.647v180.706H45.176L256,391.529L466.823,180.706z
+			 M45.176,451.765V512h421.647v-60.235H45.176z"/>
 	</g>
 </g>
-<g
-   id="g7">
+<g id="g7">
 </g>
-<g
-   id="g9">
+<g id="g9">
 </g>
-<g
-   id="g11">
+<g id="g11">
 </g>
-<g
-   id="g13">
+<g id="g13">
 </g>
-<g
-   id="g15">
+<g id="g15">
 </g>
-<g
-   id="g17">
+<g id="g17">
 </g>
-<g
-   id="g19">
+<g id="g19">
 </g>
-<g
-   id="g21">
+<g id="g21">
 </g>
-<g
-   id="g23">
+<g id="g23">
 </g>
-<g
-   id="g25">
+<g id="g25">
 </g>
-<g
-   id="g27">
+<g id="g27">
 </g>
-<g
-   id="g29">
+<g id="g29">
 </g>
-<g
-   id="g31">
+<g id="g31">
 </g>
-<g
-   id="g33">
+<g id="g33">
 </g>
-<g
-   id="g35">
+<g id="g35">
 </g>
 </svg>
