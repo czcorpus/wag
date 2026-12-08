@@ -271,6 +271,7 @@ export const GlobalStyle = (confTheme: Theme) => createGlobalStyle<{
                 }
 
                 .separ {
+                    margin: 0 0.2em;
                     font-weight: bold;
                     color: ${confTheme.switchLinkCurrentColor};
                 }
@@ -313,7 +314,9 @@ export const GlobalStyle = (confTheme: Theme) => createGlobalStyle<{
             }
 
             li:not(:last-child):after {
-                content: '\\00a0|\\00a0';
+                content: '|';
+                margin: 0 0.2em;
+                font-weight: bold;
                 color: ${confTheme.switchLinkCurrentColor};
             }
         }

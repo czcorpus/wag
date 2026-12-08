@@ -105,7 +105,7 @@ export function init(
                         (v, i) => (
                             <li key={`theme:${v.themeId}`}>
                                 {i > 0 ? (
-                                    <span className="separ">, </span>
+                                    <span className="separ">|</span>
                                 ) : null}
                                 <button
                                     className={
