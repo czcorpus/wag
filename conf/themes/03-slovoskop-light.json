@@ -1,6 +1,9 @@
 {
     "themeId": "slovoskop-light",
-    "themeLabel": "slovoskop-light",
+    "themeLabel": {
+        "cs-CZ": "světlé",
+        "en-US": "light"
+    },
     "isDefault": true,
     "pageBackgroundColor": "#e4e3cc",
     "tileBackgroundColor": "#fbfaf7",

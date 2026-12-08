@@ -1,6 +1,9 @@
 {
     "themeId": "slovoskop-dark",
-    "themeLabel": "slovoskop-dark",
+    "themeLabel": {
+        "cs-CZ": "tmavé",
+        "en-US": "dark"
+    },
     "pageBackgroundColor": "#324d6e",
     "tileBackgroundColor": "#111a25",
     "tileHeadingSeparColor": "rgba(255, 255, 255, 0.1)",
