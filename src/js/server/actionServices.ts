@@ -19,6 +19,7 @@
 import pino from 'pino';
 
 import { ServerConf, ClientStaticConf } from '../conf/index.js';
+import { ColorsConf } from '../conf/theme.js';
 import { IToolbarProvider } from '../page/hostPage.js';
 import { IActionWriter } from './actionLog/abstract.js';
 
@@ -27,6 +28,11 @@ export interface Services {
     repositoryUrl: string;
     serverConf: ServerConf;
     clientConf: ClientStaticConf;
+    /**
+     * Color themes loaded from the conf/themes directory
+     * (already filtered by clientConf.disabledThemes)
+     */
+    colors: ColorsConf;
     toolbar: IToolbarProvider;
     translations: { [loc: string]: { [key: string]: string } };
     errorLog: pino.Logger<'query', boolean>;

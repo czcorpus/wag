@@ -1,0 +1,125 @@
+{
+    "themeId": "slovoskop-dark",
+    "themeLabel": "slovoskop-dark",
+    "pageBackgroundColor": "#324d6e",
+    "tileBackgroundColor": "#111a25",
+    "tileHeadingSeparColor": "rgba(255, 255, 255, 0.1)",
+    "tileBorderRadius": "0.5rem",
+    "tileShadow": "rgba(0, 0, 0, 0.3) 0.05rem 0.05rem 0.15rem 0.05rem, inset 0 0 24px rgba(255, 255, 255, .1)",
+    "tileEmptyStyle": [
+        "background-color: {{theme.pageBackgroundColor}}DD;",
+        "box-shadow: inset 0 0 24px rgba(255, 255, 255, .1);",
+        ".not-applicable { display: none !important; }"
+    ],
+    "tileFooterStyle": [
+        "background-color: {{theme.extraTheme.sourceColors.cnc}};",
+        "border-radius: {{theme.extraTheme.overlayBorderRadius}};",
+        "padding: 0.35rem 1rem;",
+        "float: right;",
+        "font-size: 0.9em;",
+        "&, .key { color: #DBDBDB !important; }",
+        "a { color: #EBEFF4 !important; font-weight: bold; }"
+    ],
+    "tileBorderStyle": "solid 1px #213248",
+    "boxBorderStyle": "solid 1px #ced8e4",
+    "cmpCategory": [
+        "#F0F0F0",
+        "#D4D4D4",
+        "#B8B8B8",
+        "#9C9C9C",
+        "#E2E2E2",
+        "#C6C6C6",
+        "#AAAAAA",
+        "#8E8E8E"
+    ],
+    "category": [
+        "#CED8E4",
+
+        "#C9C799",
+        "#8EA3BE",
+        "#C999A2",
+        "#E4E3CC",
+        "#FECFD7"
+    ],
+    "scale": [
+        "#FB6E88",
+        "#9DB1C9",
+        "#B3C2D3",
+        "#E4CCD1",
+        "#C9C799",
+        "#FB6E88",
+        "#9DB1C9",
+        "#B3C2D3",
+        "#E4CCD1",
+        "#C9C799"
+    ],
+    "colorLogoBlue": "#3A6293",
+    "colorLogoBlueShining": "#C2D3FC",
+    "colorInvertText": "#EBEFF4",
+
+    "colorDefaultText": "#EBEFF4",
+    "colorSecondaryText": "#EBEFF4",
+    "colorInvertedSecondaryText": "#CED8E4",
+    "colorLightText": "#C9C9C9",
+    "colorDefaultLink": "#B9CFE9",
+    "colorSuperlightGrey": "#375273",
+
+    "colorLogoPink": "#FFA0B1",
+
+    "textInputBackgroundColor": "#051e3c",
+    "textInputBorderStyle": "solid 1px #ced8e4",
+
+    "oddDataLineBackgroundColor": "#24344a66",
+    "dataLineHighlightColor": "#24344a",
+
+    "colorLogoPinkHiContrast": "#ff5e9e",
+    "colorLogoBlueHiContrast": "#11b9ff",
+    "colorWhitelikeBlue": "#395063",
+    "toggleButtonCircleColor": "#485c6f",
+    "chartGridColor": "#666C71",
+    "lineChartColor1": "#CED8E4",
+    "lineConfidenceAreaColor1": "#3a6293",
+    "lineChartColor2": "#E2007A",
+    "lineConfidenceAreaColor2": "#4a1167",
+    "categoryOther": "#494949",
+    "geoAreaSpotFillColor": "#6885A8",
+    "geoAreaSpotTextColor": "#FFFFFF",
+    "speakerBoxStyle": [
+        "border: none;",
+        "color: #111A25 !important;",
+        "border-radius: {{theme.extraTheme.overlayBorderRadius}};",
+        "padding: 0.2em 1em;",
+        "&.empty { color: #FBFAF7 !important; }"
+    ],
+
+    "queryFormInputWidth": "18rem",
+    "queryFormButtonBackgroundColor": "#ced8e4",
+    "queryFormButtonIconColor": "#093B79",
+    "queryFormButtonIconHoverColor": "#3466A4",
+
+    "switchLinkHoverColor": "#FFFFFF",
+    "switchLinkCurrentColor": "#9DB1C9",
+
+    "indexBorderStyle": "solid 1px #6885A8",
+    "indexPosition": "-4em",
+    "textInputFocusStyle": [
+        "border-color: {{theme.colorDefaultText}} !important;",
+        "box-shadow: 0 0 7px -2px {{theme.colorDefaultText}};"
+    ],
+
+    "extraTheme": {
+        "subtileBorderRadius": "0.5rem",
+        "overlayBorderRadius": "0.25rem",
+        "overlayColor": "#ffffff0f",
+        "lemmaColor": "#9DA3FF",
+        "variantButtonColor": "#3A6293",
+        "subtileColors": {
+            "dicts": "#213349",
+            "cnc": "#3d000c"
+        },
+        "sourceColors": {
+            "dicts": "#3A6293",
+            "cnc": "#790017"
+        }
+    }
+}

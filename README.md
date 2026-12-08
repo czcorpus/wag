@@ -1,6 +1,6 @@
 # Word at a Glance (WaG) v2
 
-![WaG screenshot](https://github.com/czcorpus/wag/blob/master/assets/screenshot1.jpg)
+![WaG screenshot](https://github.com/czcorpus/wag/blob/master/assets/cnc-default/screenshot1.jpg)
 
 WaG is a highly configurable frontend for creating word profile portals based on corpus resources compatible with the Manatee-open search engine. It provides comprehensive visualizations of linguistic data through seamless integration with our API services.
 

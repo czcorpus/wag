@@ -22,7 +22,13 @@ import { ServerStyleSheet } from 'styled-components';
 import { Request } from 'express';
 import { IFullActionControl, ViewUtils } from 'kombo';
 
-import { UserConf, ClientConf } from '../../conf/index.js';
+import {
+    UserConf,
+    ClientConf,
+    getAppliedThemeConf,
+    THEME_COOKIE_NAME,
+} from '../../conf/index.js';
+import urlJoin from 'url-join';
 import { encodeArgs } from '../../page/ajax.js';
 import { Services } from '../actionServices.js';
 import { GlobalComponents } from '../../views/common/index.js';
@@ -81,6 +87,16 @@ export function getLangFromCookie(req: Request, services: Services): string {
             ? req.cookies[cookieName]
             : services.toolbar.defaultHostLangCode();
     return services.toolbar.exportLangCode(ans, services.serverConf.languages);
+}
+
+/**
+ * Resolve the currently applied color theme ID based on user's cookie.
+ * If there is no cookie (or it refers to an unknown or disabled theme),
+ * the default theme is used.
+ */
+export function getThemeIdFromCookie(req: Request, services: Services): string {
+    return getAppliedThemeConf(services.colors, req.cookies[THEME_COOKIE_NAME])
+        .themeId;
 }
 
 /**
@@ -149,12 +165,14 @@ export function mkPageReturnUrl(req: Request, rootUrl: string): string {
 export function createHelperServices(
     services: Services,
     uiLang: string,
+    themeId: string,
     queryType?: QueryType
 ): [ViewUtils<GlobalComponents>, AppServices, ServerSideActionDispatcher] {
     const viewUtils = new ViewUtils<GlobalComponents>({
         uiLang: uiLang,
         translations: services.translations,
-        staticUrlCreator: (path) => services.clientConf.runtimeAssetsUrl + path,
+        staticUrlCreator: (path) =>
+            urlJoin(services.clientConf.runtimeAssetsUrl, themeId, path),
         actionUrlCreator: (path, args) =>
             services.clientConf.hostUrl +
             (path.substr(0, 1) === '/' ? path.substr(1) : path) +

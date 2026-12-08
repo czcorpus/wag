@@ -627,7 +627,7 @@
 			}
 		}
 	},
-	"colors": "/opt/wag/conf/themes.json",
+	"disabledThemes": [],
 	"dbValuesMapping": {
 		"syn2015": {
 			"FIC: beletrie": "Beletrie",

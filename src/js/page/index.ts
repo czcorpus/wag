@@ -60,6 +60,7 @@ import { callWithExtraVal } from '../api/util.js';
 import { DataApi, SystemMessageType } from '../types.js';
 import { init as errPageInit, ErrPageProps } from '../views/error.js';
 import { Theme } from './theme.js';
+import urlJoin from 'url-join';
 
 interface MountArgs {
     userSession: UserConf;
@@ -154,7 +155,12 @@ export function initClient(
     const viewUtils = new ViewUtils<GlobalComponents>({
         uiLang: uiLangSel,
         translations: translations,
-        staticUrlCreator: (path) => config.runtimeAssetsUrl + path,
+        staticUrlCreator: (path) =>
+            urlJoin(
+                config.runtimeAssetsUrl,
+                config.colors?.themeId || '',
+                path
+            ),
         actionUrlCreator: (path, args) => {
             const argsStr =
                 Array.isArray(args) || MultiDict.isMultiDict(args)
