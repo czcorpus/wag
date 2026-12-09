@@ -23,5 +23,9 @@
         "level": "debug"
     },
     "language": "en",
+    "locales": [
+        {"name": "en", "isDefault": true},
+        {"name": "cs"}
+    ],
     "timeZone": "UTC"
 }
