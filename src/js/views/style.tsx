@@ -863,8 +863,11 @@ export const TileContainer = styled.section<{
 
             span.bar-button {
                 display: flex;
-                padding-left: 0.2em;
-                padding-right: 0.2em;
+                padding: 0 ${(props) => props.theme.tileHeaderIconSpacing};
+
+                &:last-child {
+                    padding-right: 0;
+                }
 
                 button {
                     display: block;
@@ -875,7 +878,9 @@ export const TileContainer = styled.section<{
 
                     img {
                         display: block;
-                        width: 1.2em;
+                        width: calc(
+                            1.2 * ${(props) => props.theme.tileHeaderIconSize}
+                        );
                     }
                 }
 
@@ -887,11 +892,19 @@ export const TileContainer = styled.section<{
                     border: 0;
                 }
             }
-        }
 
-        .window-buttons span.TweakButton.bar-button {
-            img {
-                width: 1.3em;
+            span.TweakButton.bar-button {
+                img {
+                    width: calc(
+                        1.3 * ${(props) => props.theme.tileHeaderIconSize}
+                    );
+                }
+            }
+
+            span.SaveButton.bar-button {
+                img {
+                    width: ${(props) => props.theme.tileHeaderIconSize};
+                }
             }
         }
 

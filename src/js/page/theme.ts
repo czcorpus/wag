@@ -134,6 +134,10 @@ export class Theme<T = any> {
 
     public readonly switchLinkCurrentColor: string;
 
+    public readonly tileHeaderIconSize: string;
+
+    public readonly tileHeaderIconSpacing: string;
+
     public readonly tileBackgroundColor: string | undefined;
 
     public readonly tileHeadingSeparColor: string;
@@ -324,6 +328,8 @@ export class Theme<T = any> {
             confSrc.switchLinkHoverColor || this.colorLogoBlue;
         this.switchLinkCurrentColor =
             confSrc.switchLinkCurrentColor || this.colorLogoBlue;
+        this.tileHeaderIconSize = confSrc.tileHeaderIconSize || '1em';
+        this.tileHeaderIconSpacing = confSrc.tileHeaderIconSpacing || '0.2em';
 
         this.oddDataLineBackgroundColor =
             confSrc.oddDataLineBackgroundColor ||
