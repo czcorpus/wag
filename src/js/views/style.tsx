@@ -900,12 +900,6 @@ export const TileContainer = styled.section<{
                     );
                 }
             }
-
-            span.SaveButton.bar-button {
-                img {
-                    width: ${(props) => props.theme.tileHeaderIconSize};
-                }
-            }
         }
 
         .window-buttons > span.disabled {
