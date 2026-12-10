@@ -451,6 +451,7 @@ export class MergeCorpFreqModel extends TileStatelessModel<MergeCorpFreqModelSta
         seDispatch: SEDispatcher
     ): void {
         const processedParts: { [queryIdx: number]: number } = {};
+        let hasData = false;
         new Observable<[Array<MQueryFreqArgs>, { queryIdx: number }]>(
             (observer) => {
                 try {
@@ -567,11 +568,15 @@ export class MergeCorpFreqModel extends TileStatelessModel<MergeCorpFreqModelSta
             )
             .subscribe({
                 next: ([, resp]) => {
+                    hasData =
+                        hasData || List.some((v) => v.freq > 0, resp.freqs);
+                },
+                complete: () => {
                     seDispatch<typeof Actions.TileDataLoaded>({
                         name: Actions.TileDataLoaded.name,
                         payload: {
                             tileId: this.tileId,
-                            isEmpty: List.empty(resp.freqs),
+                            isEmpty: !hasData,
                         },
                     });
                 },
