@@ -670,7 +670,11 @@ export class ConcordanceTileModel extends TileStatefulModel<ConcordanceTileState
                                                     resp
                                                 )
                                                     ? resp.fromCorp
-                                                    : undefined,
+                                                    : isCollWithExamplesResponse(
+                                                            resp
+                                                        )
+                                                      ? resp.corpname
+                                                      : undefined,
                                                 alignedCorpname:
                                                     isTranslationResponse(resp)
                                                         ? resp.toCorp
