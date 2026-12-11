@@ -519,7 +519,6 @@ export const LemmaSelector = styled.div<{ theme: Theme }>`
     .multiple-queries {
         font-size: 1.25em;
         text-align: left;
-        padding: 0 1em 1em 1em;
 
         .variants {
             text-align: left;
@@ -974,12 +973,6 @@ export const TilesSections = styled.section<{ theme: Theme }>`
     }
 `;
 
-// ---------------- <AboutApp /> -----------------------------------
-
-export const AboutApp = styled.div<{ theme: Theme }>`
-    padding: 1em;
-`;
-
 // ---------------- <Group /> --------------------------------------
 
 export const Group = styled.section<{ theme: Theme }>`
@@ -1326,12 +1319,6 @@ export const LemmaOnlySupportWarning = styled.span`
             width: 1em;
         }
     }
-`;
-
-// -------------- <ModalTextContentContainer /> -------------------------------
-
-export const ModalTextContentContainer = styled.div`
-    padding: 1rem;
 `;
 
 // -------------- <TranslatQueryField /> --------------------------------------

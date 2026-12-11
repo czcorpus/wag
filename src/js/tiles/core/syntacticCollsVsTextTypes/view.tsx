@@ -150,7 +150,6 @@ export function init(
                     {state.exampleWindowData ? (
                         <globalComponents.ModalBox
                             onCloseClick={handleCloseExamplesClick}
-                            scrollableContents={true}
                             title={`${props.tileLabel} - ${ut.translate('syntactic_colls__conc_examples')} `}
                             tileClass="text"
                         >

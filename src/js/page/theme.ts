@@ -239,6 +239,8 @@ export class Theme<T = any> {
 
     public readonly tileFooterStyle: RuleSet;
 
+    public readonly modalBoxStyle: RuleSet | undefined;
+
     public readonly speakerBoxStyle: RuleSet | undefined;
 
     public readonly chartTextColor: string;
@@ -430,6 +432,9 @@ export class Theme<T = any> {
         );
         this.textInputFocusStyle = confSrc.textInputFocusStyle
             ? this.prepareStyleSet(confSrc.textInputFocusStyle, '')
+            : undefined;
+        this.modalBoxStyle = confSrc.modalBoxStyle
+            ? this.prepareStyleSet(confSrc.modalBoxStyle, '')
             : undefined;
         this.speakerBoxStyle = confSrc.speakerBoxStyle
             ? this.prepareStyleSet(confSrc.speakerBoxStyle, '')

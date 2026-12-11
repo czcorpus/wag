@@ -92,7 +92,6 @@ export interface GlobalComponents {
         onCloseClick?: () => void;
         title: string;
         tileClass?: string;
-        scrollableContents?: boolean;
         children?: React.ReactNode;
     }>;
 
@@ -927,12 +926,7 @@ export function init(
                         </button>
                     </header>
                     <div
-                        className={props.tileClass || null}
-                        style={
-                            props.scrollableContents
-                                ? { paddingRight: 0, paddingBottom: 0 }
-                                : null
-                        }
+                        className={`modal-content${props.tileClass ? ` ${props.tileClass}` : ''}`}
                     >
                         {props.children}
                     </div>
