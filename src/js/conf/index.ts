@@ -25,6 +25,13 @@ export const DEFAULT_WAIT_FOR_OTHER_TILES = 60;
 
 export const THEME_COOKIE_NAME = 'wag_theme';
 
+export const SYSTEM_THEME_ID = 'system';
+
+/**
+ * The system light/dark mode as detected by the client
+ */
+export const SYSTEM_THEME_COOKIE_NAME = 'wag_system_theme';
+
 export const LAST_USED_TRANSLAT_LANG_COOKIE_NAME = 'wag_last_translat_lang';
 
 export type MainPosAttrValues = 'pos' | 'upos';
@@ -232,6 +239,12 @@ export interface ClientStaticConf {
      */
     disabledThemes?: Array<string>;
 
+    /**
+     * If defined, the theme selection offers an additional item
+     * applying one of the themes based on the system light/dark mode.
+     */
+    systemThemes?: SystemThemesConf;
+
     // A list of URLs used to style specific content (e.g. HTML tiles)
     externalStyles?: Array<string>;
 
@@ -317,6 +330,8 @@ export interface ClientConf {
     currMatchSelectionAlgorithm?: 'cnc' | 'ujc';
     colors?: ColorTheme;
     colorThemes: Array<ColorThemeIdent>;
+    themeSelection?: string;
+    systemThemes?: SystemThemesConf;
     onLoadInit?: Array<string>;
     apiHeaders: { [urlPrefix: string]: HTTPHeaders };
     issueReportingUrl?: string;
@@ -388,14 +403,67 @@ export function getAppliedThemeConf(
     return ans;
 }
 
-export function getThemeList(colors: ColorsConf): Array<ColorThemeIdent> {
+export interface SystemThemesConf {
+    light: string; // theme ID
+    dark: string; // theme ID
+    isDefault?: boolean;
+}
+
+export interface ThemeSelection {
+    selected: string; // theme ID or SYSTEM_THEME_ID
+    themeId: string; // applied theme ID
+}
+
+/**
+ * Resolve user's theme selection into a theme to be applied.
+ * In case the user follows the system light/dark mode,
+ * the reported color scheme is used (light mode if unknown).
+ */
+export function resolveThemeSelection(
+    colors: ColorsConf,
+    systemThemes: SystemThemesConf | undefined,
+    selection: string | undefined,
+    colorScheme: string | undefined
+): ThemeSelection {
+    if (
+        systemThemes &&
+        (selection === SYSTEM_THEME_ID ||
+            (systemThemes.isDefault &&
+                !List.some((v) => v.themeId === selection, colors.themes)))
+    ) {
+        return {
+            selected: SYSTEM_THEME_ID,
+            themeId: getAppliedThemeConf(
+                colors,
+                colorScheme === 'dark' ? systemThemes.dark : systemThemes.light
+            ).themeId,
+        };
+    }
+    const themeId = getAppliedThemeConf(colors, selection).themeId;
+    return { selected: themeId, themeId };
+}
+
+export function getThemeList(
+    colors: ColorsConf,
+    systemThemes?: SystemThemesConf
+): Array<ColorThemeIdent> {
     return pipe(
         colors.themes,
         List.map((v) => ({
             themeId: v.themeId,
             themeLabel: v.themeLabel ? v.themeLabel : v.themeId,
             description: v.description,
-        }))
+        })),
+        List.concatr<ColorThemeIdent>(
+            systemThemes
+                ? [
+                      {
+                          themeId: SYSTEM_THEME_ID,
+                          themeLabel: SYSTEM_THEME_ID,
+                      },
+                  ]
+                : []
+        )
     );
 }
 

@@ -119,6 +119,9 @@ export interface ColorTheme<T = any> extends ColorThemeIdent {
     switchLinkHoverColor?: string;
     switchLinkCurrentColor?: string;
 
+    tileHeaderIconSize?: string;
+    tileHeaderIconSpacing?: string;
+
     extraTheme?: T;
 }
 

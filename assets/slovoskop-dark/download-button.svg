@@ -2,15 +2,15 @@
 <!-- Generator: Adobe Illustrator 14.0.0, SVG Export Plug-In . SVG Version: 6.00 Build 43363)  -->
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
 <svg version="1.1"
-	 id="Capa_1" xmlns:svg="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" sodipodi:docname="download-button.svg" inkscape:version="1.1.2 (0a00cf5339, 2022-02-04)"
-	 xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="421.647px" height="512px"
-	 viewBox="45.176 0 421.647 512" enable-background="new 45.176 0 421.647 512" xml:space="preserve">
-<sodipodi:namedview  pagecolor="#ffffff" bordercolor="#666666" inkscape:zoom="1.4042969" borderopacity="1.0" showgrid="false" inkscape:cx="255.64395" id="namedview38" inkscape:cy="256" inkscape:pagecheckerboard="0" inkscape:window-maximized="1" inkscape:window-x="0" inkscape:pageopacity="0.0" inkscape:pageshadow="2" inkscape:window-y="0" inkscape:current-layer="Capa_1" inkscape:window-height="1136" inkscape:window-width="1862">
+	 id="Capa_1" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:svg="http://www.w3.org/2000/svg" sodipodi:docname="download-button.svg" inkscape:version="1.1.2 (0a00cf5339, 2022-02-04)"
+	 xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="16px" height="16px"
+	 viewBox="-45.176 0 512 512" enable-background="new -45.176 0 512 512" xml:space="preserve">
+<sodipodi:namedview  id="namedview38" inkscape:cx="255.64395" inkscape:cy="256" pagecolor="#ffffff" borderopacity="1.0" showgrid="false" bordercolor="#666666" inkscape:zoom="1.4042969" inkscape:window-width="1862" inkscape:window-height="1136" inkscape:window-y="0" inkscape:pageopacity="0.0" inkscape:pageshadow="2" inkscape:current-layer="Capa_1" inkscape:window-x="0" inkscape:window-maximized="1" inkscape:pagecheckerboard="0">
 	</sodipodi:namedview>
 <g id="g5">
 	<g id="file-download">
-		<path id="path2" fill="#6B8AAE" d="M466.823,180.706h-120.47V0H165.647v180.706H45.176L256,391.529L466.823,180.706z
-			 M45.176,451.765V512h421.647v-60.235H45.176z"/>
+		<path id="path2" fill="#CED8E4" d="M421.648,180.706H301.177V0H120.471v180.706H0l210.824,210.823L421.648,180.706z M0,451.765
+			V512h421.648v-60.235H0z"/>
 	</g>
 </g>
 <g id="g7">

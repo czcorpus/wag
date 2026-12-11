@@ -191,6 +191,7 @@ export class MergeCorpFreqTile implements ITileProvider {
                 lemmatizationLevel,
             },
             downloadLabel: conf.downloadLabel,
+            downloadBgColor: theme.tileBackgroundColor,
         });
         this.label = appServices.importExternalMessage(
             conf.label || 'mergeCorpFreq__main_label'

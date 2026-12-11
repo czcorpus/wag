@@ -18,7 +18,7 @@
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
-import { ajax$ } from '../../../page/ajax.js';
+import { encodeURLParameters } from '../../../page/ajax.js';
 import { DataApi, CorpusDetails } from '../../../types.js';
 import { IApiServices } from '../../../appServices.js';
 import { HTTP, List } from 'cnc-tskit';
@@ -88,7 +88,11 @@ export class CorpusInfoAPI implements DataApi<QueryArgs, CorpusDetails> {
             .registerTileRequest<HTTPResponse>({
                 tileId,
                 method: HTTP.Method.GET,
-                url: `${this.apiURL}/info/${args.corpname}`,
+                url:
+                    `${this.apiURL}/info/${args.corpname}` +
+                    (args.lang
+                        ? '?' + encodeURLParameters([['lang', args.lang]])
+                        : ''),
                 body: {},
                 contentType: 'application/json',
             })

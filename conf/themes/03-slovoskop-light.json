@@ -1,6 +1,10 @@
 {
+    "$schema": "../themes-schema.json",
     "themeId": "slovoskop-light",
-    "themeLabel": "slovoskop-light",
+    "themeLabel": {
+        "cs-CZ": "světlé",
+        "en-US": "light"
+    },
     "isDefault": true,
     "pageBackgroundColor": "#e4e3cc",
     "tileBackgroundColor": "#fbfaf7",
@@ -102,6 +106,9 @@
         "border-color: {{theme.colorDefaultText}} !important;",
         "box-shadow: 0 0 7px -2px {{theme.colorDefaultText}};"
     ],
+
+    "tileHeaderIconSize": "1.25em",
+    "tileHeaderIconSpacing": "0.375em",
 
     "extraTheme": {
         "subtileBorderRadius": "0.5rem",

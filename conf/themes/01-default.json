@@ -1,4 +1,5 @@
 {
+    "$schema": "../themes-schema.json",
     "themeId": "cnc-default",
     "isDefault": true,
     "themeLabel": "CNC default",

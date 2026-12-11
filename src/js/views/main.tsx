@@ -1837,6 +1837,8 @@ export function init(
                 setState({ ...state, scrollY: y });
             };
 
+            // the page may be already scrolled (e.g. after a reload)
+            handleScroll();
             window.addEventListener('scroll', handleScroll, { passive: true });
             return () => window.removeEventListener('scroll', handleScroll);
         }, []);

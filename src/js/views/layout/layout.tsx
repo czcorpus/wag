@@ -22,7 +22,7 @@ import { resolve as urlResolve } from 'url';
 
 import { HostPageEnv, AvailableLanguage } from '../../page/hostPage.js';
 import { RecognizedQueries } from '../../query/index.js';
-import { ClientConf, UserConf } from '../../conf/index.js';
+import { ClientConf, SYSTEM_THEME_ID, UserConf } from '../../conf/index.js';
 import { TileGroup } from '../../page/layout.js';
 import { GlobalComponents } from '../common/index.js';
 import { WdglanceMainProps } from '../main.js';
@@ -105,7 +105,7 @@ export function init(
                         (v, i) => (
                             <li key={`theme:${v.themeId}`}>
                                 {i > 0 ? (
-                                    <span className="separ">, </span>
+                                    <span className="separ">|</span>
                                 ) : null}
                                 <button
                                     className={
@@ -118,9 +118,13 @@ export function init(
                                     value={v.themeId}
                                     disabled={v.themeId === props.currTheme}
                                 >
-                                    {typeof v.themeLabel === 'string'
-                                        ? v.themeLabel
-                                        : v.themeLabel['en-US']}
+                                    {v.themeId === SYSTEM_THEME_ID
+                                        ? ut.translate(
+                                              'global__color_theme_system'
+                                          )
+                                        : typeof v.themeLabel === 'string'
+                                          ? v.themeLabel
+                                          : v.themeLabel['en-US']}
                                 </button>
                             </li>
                         ),
@@ -443,7 +447,9 @@ export function init(
                             returnUrl={props.returnUrl}
                             repositoryUrl={props.repositoryUrl}
                             themes={props.themes}
-                            currTheme={props.currTheme}
+                            currTheme={
+                                props.config.themeSelection || props.currTheme
+                            }
                             version={props.version}
                         />
                     ) : (
@@ -452,7 +458,9 @@ export function init(
                             returnUrl={props.returnUrl}
                             repositoryUrl={props.repositoryUrl}
                             themes={props.themes}
-                            currTheme={props.currTheme}
+                            currTheme={
+                                props.config.themeSelection || props.currTheme
+                            }
                             version={props.version}
                             issueReportingUrl={props.issueReportingUrl}
                             clickableTile={

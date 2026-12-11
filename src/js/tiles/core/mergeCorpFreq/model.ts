@@ -48,6 +48,7 @@ export interface MergeCorpFreqModelArgs {
     freqApi: MergeFreqsApi;
     initState: MergeCorpFreqModelState;
     downloadLabel: string;
+    downloadBgColor: string;
     dependentTiles: Array<number>;
     lemLevelSupport: Array<LemmatizationLevel>;
     multiWordSupport: boolean;
@@ -58,6 +59,8 @@ export class MergeCorpFreqModel extends TileStatelessModel<MergeCorpFreqModelSta
 
     private readonly downloadLabel: string;
 
+    private readonly downloadBgColor: string;
+
     constructor({
         dispatcher,
         tileId,
@@ -65,6 +68,7 @@ export class MergeCorpFreqModel extends TileStatelessModel<MergeCorpFreqModelSta
         freqApi,
         initState,
         downloadLabel,
+        downloadBgColor,
         dependentTiles,
         lemLevelSupport,
         multiWordSupport,
@@ -80,6 +84,7 @@ export class MergeCorpFreqModel extends TileStatelessModel<MergeCorpFreqModelSta
         });
         this.freqApi = freqApi;
         this.downloadLabel = downloadLabel ? downloadLabel : 'freq';
+        this.downloadBgColor = downloadBgColor;
 
         this.addActionHandler<typeof GlobalActions.EnableAltViewMode>(
             GlobalActions.EnableAltViewMode.name,
@@ -341,7 +346,9 @@ export class MergeCorpFreqModel extends TileStatelessModel<MergeCorpFreqModelSta
                     ident = `${this.tileId}-download-figure`;
                 }
                 domtoimage
-                    .toSvg(document.getElementById(ident), { bgcolor: 'white' })
+                    .toSvg(document.getElementById(ident), {
+                        bgcolor: this.downloadBgColor,
+                    })
                     .then(function (dataUrl) {
                         var link = document.createElement('a');
                         link.download = filename;
@@ -451,6 +458,7 @@ export class MergeCorpFreqModel extends TileStatelessModel<MergeCorpFreqModelSta
         seDispatch: SEDispatcher
     ): void {
         const processedParts: { [queryIdx: number]: number } = {};
+        let hasData = false;
         new Observable<[Array<MQueryFreqArgs>, { queryIdx: number }]>(
             (observer) => {
                 try {
@@ -567,11 +575,15 @@ export class MergeCorpFreqModel extends TileStatelessModel<MergeCorpFreqModelSta
             )
             .subscribe({
                 next: ([, resp]) => {
+                    hasData =
+                        hasData || List.some((v) => v.freq > 0, resp.freqs);
+                },
+                complete: () => {
                     seDispatch<typeof Actions.TileDataLoaded>({
                         name: Actions.TileDataLoaded.name,
                         payload: {
                             tileId: this.tileId,
-                            isEmpty: List.empty(resp.freqs),
+                            isEmpty: !hasData,
                         },
                     });
                 },

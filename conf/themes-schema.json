@@ -264,6 +264,12 @@
                 }
             ]
         },
+        "tileHeaderIconSize": {
+            "type": "string"
+        },
+        "tileHeaderIconSpacing": {
+            "type": "string"
+        },
         "tileHeadingSeparColor": {
             "type": "string"
         },

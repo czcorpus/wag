@@ -25,8 +25,10 @@ import { IFullActionControl, ViewUtils } from 'kombo';
 import {
     UserConf,
     ClientConf,
-    getAppliedThemeConf,
+    resolveThemeSelection,
+    ThemeSelection,
     THEME_COOKIE_NAME,
+    SYSTEM_THEME_COOKIE_NAME,
 } from '../../conf/index.js';
 import urlJoin from 'url-join';
 import { encodeArgs } from '../../page/ajax.js';
@@ -90,13 +92,27 @@ export function getLangFromCookie(req: Request, services: Services): string {
 }
 
 /**
- * Resolve the currently applied color theme ID based on user's cookie.
+ * Resolve user's color theme selection based on cookies.
  * If there is no cookie (or it refers to an unknown or disabled theme),
  * the default theme is used.
  */
+export function getThemeSelection(
+    req: Request,
+    services: Services
+): ThemeSelection {
+    return resolveThemeSelection(
+        services.colors,
+        services.clientConf.systemThemes,
+        req.cookies[THEME_COOKIE_NAME],
+        req.cookies[SYSTEM_THEME_COOKIE_NAME]
+    );
+}
+
+/**
+ * Resolve the currently applied color theme ID based on user's cookies.
+ */
 export function getThemeIdFromCookie(req: Request, services: Services): string {
-    return getAppliedThemeConf(services.colors, req.cookies[THEME_COOKIE_NAME])
-        .themeId;
+    return getThemeSelection(req, services).themeId;
 }
 
 /**

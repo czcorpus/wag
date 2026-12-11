@@ -57,6 +57,7 @@ import { callWithExtraVal } from '../api/util.js';
 import { DataApi, SystemMessageType } from '../types.js';
 import { init as errPageInit, ErrPageProps } from '../views/error.js';
 import { Theme } from './theme.js';
+import { initSystemTheme } from './systemTheme.js';
 import urlJoin from 'url-join';
 
 interface MountArgs {
@@ -150,6 +151,7 @@ export function initClient(
     suggestions: Array<string>,
     queryMatches: RecognizedQueries
 ): ActionDispatcher {
+    initSystemTheme(config);
     const dispatcher = new ActionDispatcher();
     const notifications = new SystemNotifications(dispatcher);
     const uiLangSel = userSession.uiLang || 'en-US';
