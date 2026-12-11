@@ -161,7 +161,7 @@ export const ConcLines = styled.div<{ theme: Theme }>`
             img {
                 display: block;
                 margin: 0;
-                width: 1em;
+                width: 1.1em;
             }
         }
 
