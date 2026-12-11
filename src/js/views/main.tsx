@@ -2227,13 +2227,11 @@ export function init(
                 tileClass="text"
             >
                 <globalComponents.ErrorBoundary>
-                    <div style={{ padding: '1em', paddingBottom: '0em' }}>
-                        {props.content ? (
-                            <span>{ut.translate(props.content)}</span>
-                        ) : (
-                            <WithinModalAjaxLoader />
-                        )}
-                    </div>
+                    {props.content ? (
+                        <span>{ut.translate(props.content)}</span>
+                    ) : (
+                        <WithinModalAjaxLoader />
+                    )}
                 </globalComponents.ErrorBoundary>
             </globalComponents.ModalBox>
         );
@@ -2297,16 +2295,14 @@ export function init(
                         title={ut.translate('global__source_detail')}
                     >
                         <globalComponents.ErrorBoundary>
-                            <div className="content">
-                                {state.isBusy ? (
-                                    <WithinModalAjaxLoader />
-                                ) : (
-                                    <SourceInfo
-                                        tileProps={state.tileProps}
-                                        data={state.activeSourceInfo}
-                                    />
-                                )}
-                            </div>
+                            {state.isBusy ? (
+                                <WithinModalAjaxLoader />
+                            ) : (
+                                <SourceInfo
+                                    tileProps={state.tileProps}
+                                    data={state.activeSourceInfo}
+                                />
+                            )}
                         </globalComponents.ErrorBoundary>
                     </globalComponents.ModalBox>
                 );
@@ -2366,14 +2362,12 @@ export function init(
                             'global__lemma_only_supporting_tile_help_label'
                         )}
                     >
-                        <S.ModalTextContentContainer>
-                            <p>
-                                {ut.translateRich(
-                                    'global__lemma_only_supporting_tile_help_content',
-                                    { em: (chunks) => <em>{chunks}</em> }
-                                )}
-                            </p>
-                        </S.ModalTextContentContainer>
+                        <p>
+                            {ut.translateRich(
+                                'global__lemma_only_supporting_tile_help_content',
+                                { em: (chunks) => <em>{chunks}</em> }
+                            )}
+                        </p>
                     </globalComponents.ModalBox>
                 );
             } else {
@@ -2483,13 +2477,12 @@ export function init(
                         title={state.aboutInfo.label}
                         tileClass="text"
                     >
-                        <S.AboutApp>
-                            <div
-                                dangerouslySetInnerHTML={{
-                                    __html: state.aboutInfo.body,
-                                }}
-                            />
-                        </S.AboutApp>
+                        <div
+                            className="raw-html"
+                            dangerouslySetInnerHTML={{
+                                __html: state.aboutInfo.body,
+                            }}
+                        />
                     </globalComponents.ModalBox>
                 ) : null}
                 {state.isAnswerMode ? (

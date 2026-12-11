@@ -24,6 +24,9 @@
         "&, .key { color: #DBDBDB !important; }",
         "a { color: #EBEFF4 !important; font-weight: bold; }"
     ],
+    "modalBoxStyle": [
+        "border-radius: {{theme.tileBorderRadius}};"
+    ],
     "tileBorderStyle": "solid 1px #213248",
     "boxBorderStyle": "solid 1px #ced8e4",
     "cmpCategory": [

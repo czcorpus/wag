@@ -223,7 +223,10 @@ export const ModalOverlay = styled.div<{ theme: Theme }>`
         top: 30%;
         left: 50%;
         transform: translate(-50%, -30%);
-        max-height: 100%;
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        max-height: calc(100vh - 2rem);
         box-shadow: 0.05em 0.05em 0.15em 0.05em rgba(0, 0, 0, 0.2);
         background-color: ${(props) => props.theme.tileBackgroundColor};
         color: ${(props) => props.theme.colorSecondaryText};
@@ -231,7 +234,9 @@ export const ModalOverlay = styled.div<{ theme: Theme }>`
         border-color: ${(props) => props.theme.tileHeadingSeparColor};
 
         header {
-            padding: 0.5rem;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+            padding: 0.5rem 1rem;
             margin-bottom: 1rem;
             border-width: 0 0 1px 0;
             border-style: solid;
@@ -273,9 +278,27 @@ export const ModalOverlay = styled.div<{ theme: Theme }>`
         font-size: 1.2rem;
     }
 
-    .content {
+    .modal-content {
+        flex-grow: 1;
+        min-height: 0;
+        overflow: auto;
         padding: 1.25em;
         font-size: 1rem;
+
+        &,
+        .raw-html {
+            > :first-child {
+                margin-top: 0;
+            }
+
+            > :last-child {
+                margin-bottom: 0;
+            }
+        }
+    }
+
+    .box {
+        ${(props) => props.theme.modalBoxStyle}
     }
 
     ${(props) => props.theme.cssMobileScreen} {
@@ -285,11 +308,6 @@ export const ModalOverlay = styled.div<{ theme: Theme }>`
             height: calc(100vh - 2em);
             width: calc(100vw - 1em);
             margin: 0 auto;
-
-            .content {
-                height: calc(100vh - 9em);
-                overflow: auto;
-            }
         }
 
         button.close {

@@ -211,6 +211,7 @@ interface CollItem {
 }
 
 export interface CollWithExamplesResponse {
+    corpname?: string;
     concSize: number;
     corpusSize: number;
     subcSize?: number;
