@@ -276,6 +276,14 @@ export const ModalOverlay = styled.div<{ theme: Theme }>`
     .content {
         padding: 1.25em;
         font-size: 1rem;
+
+        .raw-html > :first-child {
+            margin-top: 0;
+        }
+
+        .raw-html > :last-child {
+            margin-bottom: 0;
+        }
     }
 
     ${(props) => props.theme.cssMobileScreen} {

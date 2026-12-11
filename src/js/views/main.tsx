@@ -2199,15 +2199,17 @@ export function init(
                 tileClass="text"
             >
                 <globalComponents.ErrorBoundary>
-                    {props.isBusy ? (
-                        <WithinModalAjaxLoader />
-                    ) : (
-                        <div
-                            className="raw-html"
-                            ref={ref}
-                            dangerouslySetInnerHTML={{ __html: props.html }}
-                        />
-                    )}
+                    <div className="content">
+                        {props.isBusy ? (
+                            <WithinModalAjaxLoader />
+                        ) : (
+                            <div
+                                className="raw-html"
+                                ref={ref}
+                                dangerouslySetInnerHTML={{ __html: props.html }}
+                            />
+                        )}
+                    </div>
                 </globalComponents.ErrorBoundary>
             </globalComponents.ModalBox>
         );
