@@ -800,6 +800,8 @@ export const TileContainer = styled.section<{
 
         p {
             font-size: 1.1em;
+            min-width: 0;
+            overflow-wrap: anywhere;
         }
 
         .MessageStatusIcon {
