@@ -187,6 +187,7 @@ export interface GlobalComponents {
         hasData: boolean;
         setMaxHeight?: boolean;
         showDisambigLinkOnNoData?: boolean;
+        noDataMessage?: string;
     }>;
 
     TweakBox: React.FC<{
@@ -1708,6 +1709,7 @@ export function init(
         hasData,
         showDisambigLinkOnNoData,
         setMaxHeight,
+        noDataMessage,
     }) => {
         const htmlClasses = ['wag-tile-body', 'content'];
         if (!hasData && !isBusy) {
@@ -1757,9 +1759,10 @@ export function init(
                                             isInline={false}
                                         />
                                         <p>
-                                            {ut.translate(
-                                                'global__no_data_for_current_query'
-                                            )}
+                                            {noDataMessage ||
+                                                ut.translate(
+                                                    'global__no_data_for_current_query'
+                                                )}
                                             {showDisambigLinkOnNoData ? (
                                                 <>
                                                     <br />
