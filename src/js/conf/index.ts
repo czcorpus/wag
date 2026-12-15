@@ -209,6 +209,14 @@ export interface DataReadabilityMapping {
 }
 
 /**
+ * A link displayed in the page footer
+ */
+export interface FooterLinkConf {
+    label: LocalizedConfMsg;
+    url?: LocalizedConfMsg;
+}
+
+/**
  * Client side app configuration as present in wdglance.json
  * configuration file.
  */
@@ -228,6 +236,15 @@ export interface ClientStaticConf {
     apiHeaders: { [urlPrefix: string]: HTTPHeaders };
     onLoadInit?: Array<string>;
     issueReportingUrl?: string;
+
+    /**
+     * Additional copyright holders shown on a separate line of the page
+     * footer (between the theme selection and the default copyright
+     * of the Department of Linguistics, Faculty of Arts, Charles University,
+     * which is always present).
+     */
+    copyrightLinks?: Array<FooterLinkConf>;
+
     maxTileErrors: number;
     homepage: HomepageConfI18n;
     htmlTitle?: { [lang: string]: string };
@@ -335,6 +352,7 @@ export interface ClientConf {
     onLoadInit?: Array<string>;
     apiHeaders: { [urlPrefix: string]: HTTPHeaders };
     issueReportingUrl?: string;
+    copyrightLinks?: Array<{ label: string; url?: string }>;
     homepage: {
         tiles: Array<HomepageTileConf>;
         wordCloud?: HomepageWordCloudConf;
@@ -491,6 +509,18 @@ export function mkLogoRuntimeConf(
     };
 }
 
+export function mkCopyrightLinks(
+    links: Array<FooterLinkConf> | undefined,
+    importMessage: (msg: LocalizedConfMsg) => string
+): Array<{ label: string; url?: string }> | undefined {
+    return links
+        ? links.map((v) => ({
+              label: importMessage(v.label),
+              url: v.url ? importMessage(v.url) : undefined,
+          }))
+        : undefined;
+}
+
 export function emptyClientConf(
     conf: ClientStaticConf,
     colors: ColorsConf,
@@ -503,6 +533,7 @@ export function emptyClientConf(
         runtimeAssetsUrl: conf.runtimeAssetsUrl,
         favicon: conf.favicon,
         logo: mkLogoRuntimeConf(conf.logo, importMessage),
+        copyrightLinks: mkCopyrightLinks(conf.copyrightLinks, importMessage),
         apiHeaders: conf.apiHeaders,
         dataReadability: {
             metadataMapping: {},
