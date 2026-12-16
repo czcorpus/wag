@@ -185,7 +185,9 @@ export class SyntacticCollsVsTTModel extends TileStatelessModel<SyntacticCollsVs
                             : item;
                     }, state.data);
                 } else {
-                    state.error = `${action.error}`;
+                    state.error = this.appServices.normalizeHttpApiError(
+                        action.error
+                    );
                     state.data = List.map(
                         (v) => ({ ...v, isBusy: false }),
                         state.data

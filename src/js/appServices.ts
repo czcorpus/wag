@@ -35,7 +35,11 @@ import {
     ISimpleSessionStorage,
 } from './sessionStorage.js';
 import { ajax$, AjaxArgs, AjaxOptions } from './page/ajax.js';
-import { IDataStreaming } from './page/streaming.js';
+import {
+    IDataStreaming,
+    isTooManyRequestsError,
+    TileResponseError,
+} from './page/streaming.js';
 import {
     FormatXMLElementFn,
     IntlMessageFormat,
@@ -251,6 +255,13 @@ export class AppServices implements IAppServices {
     }
 
     showMessage(type: SystemMessageType, text: string | Error): void {
+        if (isTooManyRequestsError(text)) {
+            this.notifications.showMessage(
+                type,
+                this.translate('global__api_error_429')
+            );
+            return;
+        }
         this.notifications.showMessage(type, text);
     }
 
@@ -270,34 +281,55 @@ export class AppServices implements IAppServices {
         return this.translator.translateRich(msg, values);
     }
 
-    humanizeHttpApiError(err: Error | AjaxError): string {
-        if (err instanceof AjaxError) {
-            switch (err.status) {
-                case HTTP.Status.BadGateway:
-                case HTTP.Status.GatewayTimeout:
-                    return this.translate('global__api_error_502');
-                case HTTP.Status.ServiceUnavailable:
-                    return this.translate('global__api_error_503');
-                case HTTP.Status.InternalServerError:
-                case HTTP.Status.NotImplemented:
-                case HTTP.Status.BadRequest:
-                case HTTP.Status.Unauthorized:
-                case HTTP.Status.Forbidden:
-                case HTTP.Status.NotFound:
-                    return this.translate('global__api_error_500');
-                default:
-                    return err.message;
-            }
+    /**
+     * Get an HTTP status of an error produced either by a direct
+     * API call or by the data stream. Other errors have no status.
+     */
+    private getApiErrorStatus(err: Error | AjaxError): number | undefined {
+        if (err instanceof AjaxError || err instanceof TileResponseError) {
+            return err.status || undefined;
         }
-        return err.message;
+        return undefined;
+    }
+
+    humanizeHttpApiError(err: Error | AjaxError): string {
+        switch (this.getApiErrorStatus(err)) {
+            case undefined:
+                return err.message;
+            case HTTP.Status.TooManyRequests:
+                return this.translate('global__api_error_429');
+            case HTTP.Status.BadGateway:
+            case HTTP.Status.GatewayTimeout:
+                return this.translate('global__api_error_502');
+            case HTTP.Status.ServiceUnavailable:
+                return this.translate('global__api_error_503');
+            case HTTP.Status.InternalServerError:
+            case HTTP.Status.NotImplemented:
+            case HTTP.Status.BadRequest:
+            case HTTP.Status.Unauthorized:
+            case HTTP.Status.Forbidden:
+            case HTTP.Status.NotFound:
+                return this.translate('global__api_error_500');
+            default:
+                return err.message;
+        }
     }
 
     normalizeHttpApiError(err: Error | AjaxError): string {
-        return err instanceof AjaxError
-            ? this.translate('global__api_error_short_{code}', {
-                  code: err.status,
-              })
-            : err.message;
+        const status = this.getApiErrorStatus(err);
+        if (status === undefined) {
+            return err.message;
+        }
+        if (isTooManyRequestsError(err)) {
+            return this.translate('global__api_error_429');
+        }
+        if (err instanceof TileResponseError) {
+            // the original (technical) message is not shown to users
+            console.error(err);
+        }
+        return this.translate('global__api_error_short_{code}', {
+            code: status,
+        });
     }
 
     private importText<T>(label: string | { [lang: string]: T }): string | T {

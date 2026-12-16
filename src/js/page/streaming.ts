@@ -27,10 +27,16 @@ import {
     share,
     timeout,
 } from 'rxjs/operators';
+import { AjaxError } from 'rxjs/ajax';
 import { ajax$, encodeArgs } from './ajax.js';
 import urlJoin from 'url-join';
 import { APIReporting, UserConf } from '../conf/index.js';
 import { DataStreamingCache } from './streamingCache.js';
+
+/**
+ * An event used by APIGuard to report an error of the whole stream.
+ */
+const STREAM_ERROR_EVENT = 'StreamError';
 
 export class TileResponseError extends Error {
     status?: number;
@@ -40,6 +46,17 @@ export class TileResponseError extends Error {
         this.name = 'TileResponseError';
         this.status = status;
     }
+}
+
+/**
+ * Test whether an error was caused by API rate limiting (HTTP 429),
+ * either reported via the data stream or by a direct API call.
+ */
+export function isTooManyRequestsError(err: unknown): boolean {
+    return (
+        (err instanceof TileResponseError || err instanceof AjaxError) &&
+        err.status === HTTP.Status.TooManyRequests
+    );
 }
 
 export interface TileRequest {
@@ -170,19 +187,53 @@ function tileKey(req: { tileId: number; queryIdx?: number }): string {
  * Converts a raw EventSource message data into an EventItem
  * according to the request's content type.
  */
-function decodeEvent(
+/**
+ * APIGuard reports any failed request as JSON {"error": string, "code": number}
+ * (no matter what content type or encoding was requested). This function
+ * detects such error in data of a non-JSON request.
+ */
+function decodeNonJSONError(
+    req: TileRequest | OtherTileRequest,
+    rawData: unknown
+): EventItem | undefined {
+    if (typeof rawData !== 'string' || !rawData.startsWith('{')) {
+        return undefined;
+    }
+    try {
+        const tmp = JSON.parse(rawData);
+        if (typeof tmp?.error === 'string' && typeof tmp?.code === 'number') {
+            return {
+                data: undefined,
+                error: tmp.error,
+                status: tmp.code,
+                tileId: req.tileId,
+                queryIdx: req.queryIdx,
+            };
+        }
+    } catch (e) {
+        // not an error response
+    }
+    return undefined;
+}
+
+export function decodeEvent(
     req: TileRequest | OtherTileRequest,
     rawData: unknown
 ): EventItem {
+    if (req.contentType !== 'application/json') {
+        const errItem = decodeNonJSONError(req, rawData);
+        if (errItem) {
+            return errItem;
+        }
+    }
     if (req.contentType == 'application/json') {
         try {
             const tmp = JSON.parse(rawData as string);
+            const error =
+                !!tmp && tmp.hasOwnProperty('error') ? tmp.error : undefined;
             return {
                 data: tmp,
-                error:
-                    !!tmp && tmp.hasOwnProperty('error')
-                        ? tmp.error
-                        : undefined,
+                error,
                 status:
                     !!tmp && tmp.hasOwnProperty('code') ? tmp.code : undefined,
                 tileId: req.tileId,
@@ -579,6 +630,36 @@ export class DataStreaming implements IDataStreaming {
                 { req: TileRequest; events: Array<unknown>; failed: boolean }
             >();
 
+            // tiles which have already obtained some data (incl. errors)
+            const answered = new Set<string>();
+
+            // Report an error to all the tiles still waiting for their data.
+            // This is used in case the whole stream fails.
+            const failUnanswered = (error: string, status?: number) => {
+                List.forEach((val) => {
+                    const key = tileKey(val);
+                    if (
+                        isOtherTileRequest(val) ||
+                        cached.has(key) ||
+                        answered.has(key)
+                    ) {
+                        return;
+                    }
+                    answered.add(key);
+                    const coll = collected.get(key);
+                    if (coll) {
+                        coll.failed = true;
+                    }
+                    observer.next({
+                        data: undefined,
+                        error,
+                        status,
+                        tileId: val.tileId,
+                        queryIdx: val.queryIdx,
+                    });
+                }, requests);
+            };
+
             this.emitCached(requests, cached, (item) => observer.next(item));
 
             List.forEach((val) => {
@@ -595,6 +676,7 @@ export class DataStreaming implements IDataStreaming {
                     collected.set(key, { req: val, events: [], failed: false });
                 }
                 evtSrc.addEventListener(`DataTile-${key}`, (evt) => {
+                    answered.add(key);
                     const item = decodeEvent(val, evt.data);
                     const coll = collected.get(key);
                     if (coll) {
@@ -614,11 +696,25 @@ export class DataStreaming implements IDataStreaming {
                 });
                 handleClose();
             });
+            // an error of the whole stream as reported by APIGuard
+            evtSrc.addEventListener(STREAM_ERROR_EVENT, (evt) => {
+                let error = 'Data stream failed';
+                let status: number | undefined;
+                try {
+                    const tmp = JSON.parse((evt as MessageEvent).data);
+                    error = typeof tmp?.error === 'string' ? tmp.error : error;
+                    status = typeof tmp?.code === 'number' ? tmp.code : status;
+                } catch (e) {
+                    // keep the generic error
+                }
+                failUnanswered(error, status);
+            });
             evtSrc.onerror = (v) => {
                 console.error(v);
-                if (evtSrc.readyState === EventSource.CLOSED) {
-                    handleClose();
-                }
+                // We never let EventSource reconnect automatically
+                // as it would make APIGuard run all the requests again.
+                failUnanswered('Data stream connection failed');
+                handleClose();
             };
             return () => {
                 handleClose();

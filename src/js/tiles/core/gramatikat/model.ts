@@ -340,7 +340,9 @@ export class GramatikatModel extends TileStatefulModel<GramatikatState> {
         this.addSearchActionHandler((action, ds) => {
             this.changeState((state) => {
                 state.isBusy = true;
-                state.error = action.error ? `${action.error}` : null;
+                state.error = action.error
+                    ? appServices.normalizeHttpApiError(action.error)
+                    : null;
                 if (!!action.payload?.newQueryMatches) {
                     state.currQueryMatches = action.payload.newQueryMatches;
                 }
@@ -365,7 +367,9 @@ export class GramatikatModel extends TileStatefulModel<GramatikatState> {
                 this.changeState((state) => {
                     state.isBusy = false;
                     if (action.error) {
-                        state.error = `${action.error}`;
+                        state.error = this.appServices.normalizeHttpApiError(
+                            action.error
+                        );
                     }
                 });
                 if (action.error) {
@@ -458,7 +462,9 @@ export class GramatikatModel extends TileStatefulModel<GramatikatState> {
                 } else {
                     this.changeState((state) => {
                         state.isBusy = false;
-                        state.error = `${action.error}`;
+                        state.error = this.appServices.normalizeHttpApiError(
+                            action.error
+                        );
                     });
                     this.appServices.showMessage(
                         SystemMessageType.ERROR,
