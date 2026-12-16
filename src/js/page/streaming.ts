@@ -19,6 +19,7 @@
 import { HTTP, Ident, List, pipe, tuple } from 'cnc-tskit';
 import { EMPTY, Observable, Subject, Subscription } from 'rxjs';
 import {
+    catchError,
     concatMap,
     filter,
     first,
@@ -27,7 +28,7 @@ import {
     share,
     timeout,
 } from 'rxjs/operators';
-import { AjaxError } from 'rxjs/ajax';
+import { AjaxError, AjaxTimeoutError } from 'rxjs/ajax';
 import { ajax$, encodeArgs } from './ajax.js';
 import urlJoin from 'url-join';
 import { APIReporting, UserConf } from '../conf/index.js';
@@ -38,6 +39,13 @@ import { DataStreamingCache } from './streamingCache.js';
  */
 const STREAM_ERROR_EVENT = 'StreamError';
 
+/**
+ * How long we wait for APIGuard to create a data stream. Without a timeout,
+ * a request stuck somewhere (e.g. in a proxy server) would leave all
+ * the tiles loading forever.
+ */
+export const STREAM_CREATE_TIMEOUT_MS = 15000;
+
 export class TileResponseError extends Error {
     status?: number;
 
@@ -45,6 +53,20 @@ export class TileResponseError extends Error {
         super(message);
         this.name = 'TileResponseError';
         this.status = status;
+    }
+}
+
+/**
+ * StreamCreateTimeoutError is thrown in case the data stream
+ * cannot be created in time (see STREAM_CREATE_TIMEOUT_MS).
+ */
+export class StreamCreateTimeoutError extends TileResponseError {
+    constructor() {
+        super(
+            `Failed to create data stream: timeout after ${STREAM_CREATE_TIMEOUT_MS} ms`,
+            HTTP.Status.GatewayTimeout
+        );
+        this.name = 'StreamCreateTimeoutError';
     }
 }
 
@@ -555,6 +577,7 @@ export class DataStreaming implements IDataStreaming {
             { requests: serverRequests },
             {
                 contentType: 'application/json',
+                timeout: STREAM_CREATE_TIMEOUT_MS,
                 headers: this.apiReporting.headerName
                     ? {
                           [this.apiReporting.headerName]:
@@ -563,6 +586,12 @@ export class DataStreaming implements IDataStreaming {
                     : undefined,
             }
         ).pipe(
+            catchError((err) => {
+                if (err instanceof AjaxTimeoutError) {
+                    throw new StreamCreateTimeoutError();
+                }
+                throw err;
+            }),
             concatMap((resp) => this.openEventSource(requests, cached, resp.id))
         );
     }

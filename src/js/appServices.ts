@@ -38,6 +38,7 @@ import { ajax$, AjaxArgs, AjaxOptions } from './page/ajax.js';
 import {
     IDataStreaming,
     isTooManyRequestsError,
+    StreamCreateTimeoutError,
     TileResponseError,
 } from './page/streaming.js';
 import {
@@ -255,10 +256,14 @@ export class AppServices implements IAppServices {
     }
 
     showMessage(type: SystemMessageType, text: string | Error): void {
-        if (isTooManyRequestsError(text)) {
+        if (
+            text instanceof Error &&
+            this.getApiErrorStatus(text) !== undefined
+        ) {
+            // API errors are shown in a user-friendly form
             this.notifications.showMessage(
                 type,
-                this.translate('global__api_error_429')
+                this.humanizeHttpApiError(text)
             );
             return;
         }
@@ -293,6 +298,9 @@ export class AppServices implements IAppServices {
     }
 
     humanizeHttpApiError(err: Error | AjaxError): string {
+        if (err instanceof StreamCreateTimeoutError) {
+            return this.translate('global__api_error_stream_timeout');
+        }
         switch (this.getApiErrorStatus(err)) {
             case undefined:
                 return err.message;
@@ -311,7 +319,7 @@ export class AppServices implements IAppServices {
             case HTTP.Status.NotFound:
                 return this.translate('global__api_error_500');
             default:
-                return err.message;
+                return this.normalizeHttpApiError(err);
         }
     }
 
@@ -322,6 +330,9 @@ export class AppServices implements IAppServices {
         }
         if (isTooManyRequestsError(err)) {
             return this.translate('global__api_error_429');
+        }
+        if (err instanceof StreamCreateTimeoutError) {
+            return this.translate('global__api_error_stream_timeout');
         }
         if (err instanceof TileResponseError) {
             // the original (technical) message is not shown to users
