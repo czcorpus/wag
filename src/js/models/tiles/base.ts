@@ -107,23 +107,51 @@ export abstract class TileStatelessModel<
     ) {
         this.addActionSubtypeHandler(
             Actions.RequestQueryResponse,
-            (action) =>
-                action.payload?.tileId === undefined ||
-                action.payload?.tileId === this.tileId,
+            (action) => this.isSearchActionForTile(action),
             reducer,
             (state, action, seDispatch) => {
-                const ds =
-                    action.payload?.tileId === undefined
-                        ? this.appServices.dataStreaming()
-                        : this.appServices
-                              .dataStreaming()
-                              .startNewSubgroup(
-                                  this.tileId,
-                                  ...this.dependentTiles
-                              );
-                seProducer(state, action, seDispatch, ds);
+                seProducer(
+                    state,
+                    action,
+                    seDispatch,
+                    this.getSearchDataStream(action)
+                );
             }
         );
+    }
+
+    /**
+     * Test whether the search action concerns the tile - i.e. either
+     * a search for all tiles or a reload of the tile or of its source tile
+     * (a dependent tile must be reloaded along with its source tile).
+     */
+    private isSearchActionForTile(
+        action: typeof Actions.RequestQueryResponse
+    ): boolean {
+        const tileId = action.payload?.tileId;
+        return (
+            tileId === undefined ||
+            tileId === this.tileId ||
+            (!!action.payload?.subgroupId &&
+                typeof this.readDataFromTile === 'number' &&
+                tileId === this.readDataFromTile)
+        );
+    }
+
+    private getSearchDataStream(
+        action: typeof Actions.RequestQueryResponse
+    ): IDataStreaming {
+        if (action.payload?.tileId === undefined) {
+            return this.appServices.dataStreaming();
+        }
+        if (action.payload.subgroupId) {
+            return this.appServices
+                .dataStreaming()
+                .getSubgroup(action.payload.subgroupId);
+        }
+        return this.appServices
+            .dataStreaming()
+            .startNewSubgroup(this.tileId, ...this.dependentTiles);
     }
 
     lemLevelSupport(ll: LemmatizationLevel): boolean {
@@ -192,22 +220,45 @@ export abstract class TileStatefulModel<
     ) {
         this.addActionSubtypeHandler(
             Actions.RequestQueryResponse,
-            (action) =>
-                action.payload?.tileId === undefined ||
-                action.payload?.tileId === this.tileId,
+            (action) => this.isSearchActionForTile(action),
             (action) => {
-                const ds =
-                    action.payload?.tileId === undefined
-                        ? this.appServices.dataStreaming()
-                        : this.appServices
-                              .dataStreaming()
-                              .startNewSubgroup(
-                                  this.tileId,
-                                  ...this.dependentTiles
-                              );
-                handler(action, ds);
+                handler(action, this.getSearchDataStream(action));
             }
         );
+    }
+
+    /**
+     * Test whether the search action concerns the tile - i.e. either
+     * a search for all tiles or a reload of the tile or of its source tile
+     * (a dependent tile must be reloaded along with its source tile).
+     */
+    private isSearchActionForTile(
+        action: typeof Actions.RequestQueryResponse
+    ): boolean {
+        const tileId = action.payload?.tileId;
+        return (
+            tileId === undefined ||
+            tileId === this.tileId ||
+            (!!action.payload?.subgroupId &&
+                typeof this.readDataFromTile === 'number' &&
+                tileId === this.readDataFromTile)
+        );
+    }
+
+    private getSearchDataStream(
+        action: typeof Actions.RequestQueryResponse
+    ): IDataStreaming {
+        if (action.payload?.tileId === undefined) {
+            return this.appServices.dataStreaming();
+        }
+        if (action.payload.subgroupId) {
+            return this.appServices
+                .dataStreaming()
+                .getSubgroup(action.payload.subgroupId);
+        }
+        return this.appServices
+            .dataStreaming()
+            .startNewSubgroup(this.tileId, ...this.dependentTiles);
     }
 
     lemLevelSupport(ll: LemmatizationLevel): boolean {

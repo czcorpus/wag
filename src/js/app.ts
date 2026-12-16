@@ -221,7 +221,9 @@ export function createRootComponent({
         userSession.translatLanguage,
         appServices
     );
-    const retryLoadModel = new RetryTileLoad(dispatcher);
+    const retryLoadModel = new RetryTileLoad(dispatcher, layoutManager, () =>
+        appServices.dataStreaming()
+    );
     pipe(
         config.tiles,
         Dict.forEach((tileConf, tileId) => {

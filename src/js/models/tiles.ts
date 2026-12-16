@@ -384,10 +384,14 @@ export class WdglanceTilesModel extends StatelessModel<WdglanceTilesState> {
             // A request with tileId reloads just a single tile (e.g. retry after
             // an error). Other tiles keep their result status, otherwise the ones
             // not reloaded would stay pending (e.g. empty tiles would not be hidden).
-            const reloadedTileId = action.payload?.tileId;
+            const reloadedTileIds =
+                action.payload?.tileId === undefined
+                    ? undefined
+                    : action.payload.reloadedTileIds || [action.payload.tileId];
             state.tileResultFlags = List.map(
                 (v) =>
-                    reloadedTileId === undefined || v.tileId === reloadedTileId
+                    reloadedTileIds === undefined ||
+                    reloadedTileIds.includes(v.tileId)
                         ? {
                               tileId: v.tileId,
                               groupId: v.groupId,
@@ -397,7 +401,7 @@ export class WdglanceTilesModel extends StatelessModel<WdglanceTilesState> {
                         : v,
                 state.tileResultFlags
             );
-            if (reloadedTileId === undefined) {
+            if (reloadedTileIds === undefined) {
                 state.datalessGroups = [];
             }
         });

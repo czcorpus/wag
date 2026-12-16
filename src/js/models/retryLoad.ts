@@ -24,6 +24,8 @@ import {
 
 import { Actions } from '../models/actions.js';
 import { ITileProvider, ITileReloader } from '../page/tile.js';
+import { LayoutManager } from '../page/layout.js';
+import { IDataStreaming } from '../page/streaming.js';
 
 interface ReloadModelInfo {
     model: StatelessModel<{}>;
@@ -47,20 +49,59 @@ export class RetryTileLoad
 {
     private readonly reloadDispatcher: IFullActionControl;
 
-    constructor(dispatcher: IFullActionControl) {
+    private readonly layoutManager: LayoutManager;
+
+    private readonly getDataStreaming: () => IDataStreaming;
+
+    constructor(
+        dispatcher: IFullActionControl,
+        layoutManager: LayoutManager,
+        getDataStreaming: () => IDataStreaming
+    ) {
         super(dispatcher, {
             models: {},
             lastAction: null,
         });
         this.reloadDispatcher = dispatcher;
+        this.layoutManager = layoutManager;
+        this.getDataStreaming = getDataStreaming;
+    }
+
+    /**
+     * A dependent tile cannot be reloaded alone as it needs data
+     * of its source tile. So we always reload the source tile
+     * along with all its dependent tiles.
+     */
+    private findSourceTile(tileId: number): number {
+        const conf = this.layoutManager.getLayoutTileConf(tileId);
+        if (conf?.readDataFrom) {
+            const srcId = this.layoutManager.getTileNumber(conf.readDataFrom);
+            if (typeof srcId === 'number' && srcId !== tileId) {
+                return srcId;
+            }
+        }
+        return tileId;
     }
 
     onAction(action: Action) {
         switch (action.name) {
             case Actions.RetryTileLoad.name:
+                const srcTileId = this.findSourceTile(action.payload['tileId']);
+                const dependentTiles =
+                    this.layoutManager.getDependentTiles(srcTileId);
+                // the stream group must be prepared before any of the tiles
+                // starts to register its requests
+                const subgroup = this.getDataStreaming().startNewSubgroup(
+                    srcTileId,
+                    ...dependentTiles
+                );
                 const lastAction = { ...this.state.lastAction };
-                lastAction.payload = { ...this.state.lastAction.payload };
-                lastAction.payload['tileId'] = action.payload['tileId'];
+                lastAction.payload = {
+                    ...this.state.lastAction.payload,
+                    tileId: srcTileId,
+                    subgroupId: subgroup.getId(),
+                    reloadedTileIds: [srcTileId, ...dependentTiles],
+                };
                 this.reloadDispatcher.dispatch(lastAction);
                 break;
             case Actions.RequestQueryResponse.name:

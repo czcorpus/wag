@@ -17,7 +17,14 @@
  */
 
 import { HTTP, Ident, List, pipe, tuple } from 'cnc-tskit';
-import { EMPTY, Observable, Subject, Subscription } from 'rxjs';
+import {
+    EMPTY,
+    Observable,
+    Subject,
+    Subscription,
+    throwError,
+    TimeoutError,
+} from 'rxjs';
 import {
     catchError,
     concatMap,
@@ -406,6 +413,17 @@ export class DataStreaming implements IDataStreaming {
                           return true;
                       }),
                       timeout(this.tilesReadyTimeoutSecs),
+                      catchError((err) =>
+                          throwError(() =>
+                              err instanceof TimeoutError
+                                  ? new TileResponseError(
+                                        'Data stream not started: some of the tiles ' +
+                                            `${tileIds.join(',')} did not register their requests in time`,
+                                        HTTP.Status.InternalServerError
+                                    )
+                                  : err
+                          )
+                      ),
                       concatMap((tileReqMap) =>
                           this.processRequests(Array.from(tileReqMap.values()))
                       ),
