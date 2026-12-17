@@ -32,6 +32,7 @@ import {
 } from '../../page/hooks.js';
 import { SourceCitation } from '../../api/abstract/sourceInfo.js';
 import { Theme } from '../../page/theme.js';
+import { significantFractionDigits } from '../../page/numbers.js';
 
 export interface SourceInfo {
     corp: string;
@@ -1110,7 +1111,13 @@ export function init(
                                                 typeof data.value === 'number'
                                             ) {
                                                 const [numWh, numDec] = ut
-                                                    .formatNumber(data.value, 1)
+                                                    .formatNumber(
+                                                        data.value,
+                                                        significantFractionDigits(
+                                                            data.value,
+                                                            1
+                                                        )
+                                                    )
                                                     .split(decimalSeparator);
                                                 return [
                                                     <td
@@ -1281,7 +1288,10 @@ export function init(
                                                             ] = ut
                                                                 .formatNumber(
                                                                     val,
-                                                                    1
+                                                                    significantFractionDigits(
+                                                                        val,
+                                                                        1
+                                                                    )
                                                                 )
                                                                 .split(
                                                                     decimalSeparator
@@ -1310,7 +1320,13 @@ export function init(
                                             );
                                         } else if (typeof value === 'number') {
                                             const [numWh, numDec] = ut
-                                                .formatNumber(value, 1)
+                                                .formatNumber(
+                                                    value,
+                                                    significantFractionDigits(
+                                                        value,
+                                                        1
+                                                    )
+                                                )
                                                 .split(decimalSeparator);
                                             return (
                                                 <tr key={label}>
