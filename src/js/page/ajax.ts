@@ -36,6 +36,12 @@ export interface AjaxOptions {
     accept?: string;
     headers?: HTTPHeaders;
     withCredentials?: boolean;
+
+    /**
+     * Request timeout in milliseconds. If reached, AjaxTimeoutError
+     * is thrown. Zero or undefined means no timeout.
+     */
+    timeout?: number;
 }
 
 interface AjaxRequestProps {
@@ -181,6 +187,7 @@ export const ajax$ = <T>(
         method: callArgs.method,
         responseType: callArgs.responseType,
         withCredentials: callArgs.withCredentials,
+        timeout: options?.timeout || 0,
         headers,
     }).pipe(map<AjaxResponse<T>, T>((v) => v.response));
 };

@@ -24,6 +24,13 @@ export type AttrViewMode =
     | 'visible-multiline'
     | 'mouseover';
 
+/**
+ * Maximum context width (in tokens on each side of KWIC) accepted by MQuery.
+ * In combination with a sentence structure, the context is cut at the sentence
+ * boundaries, so this value shows whole sentences (up to this length).
+ */
+export const MAX_CONTEXT_WIDTH = 50;
+
 export enum ViewMode {
     KWIC = 'kwic',
     SENT = 'sen',

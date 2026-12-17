@@ -1,7 +1,12 @@
 import { expect } from 'chai';
 import { HTTP } from 'cnc-tskit';
 
-import { DataStreaming } from '../../src/js/page/streaming.js';
+import {
+    DataStreaming,
+    decodeEvent,
+    isTooManyRequestsError,
+    TileResponseError,
+} from '../../src/js/page/streaming.js';
 import { DataStreamingCache } from '../../src/js/page/streamingCache.js';
 
 const mkReq = (url: string, body: unknown = '') => ({
@@ -25,6 +30,54 @@ describe('DataStreaming', () => {
         });
 
         expect(() => streaming.cancel()).to.not.throw();
+    });
+});
+
+describe('Streaming errors', () => {
+    it('recognizes rate limiting errors', () => {
+        expect(isTooManyRequestsError(new TileResponseError('x', 429))).to.be
+            .true;
+        expect(isTooManyRequestsError(new TileResponseError('x', 500))).to.be
+            .false;
+        expect(isTooManyRequestsError(new Error('x'))).to.be.false;
+    });
+});
+
+describe('decodeEvent', () => {
+    it('decodes the unified error format', () => {
+        const item = decodeEvent(
+            mkReq('http://foo'),
+            '{"error": "corpus not found", "code": 404}'
+        );
+        expect(item.error).to.equal('corpus not found');
+        expect(item.status).to.equal(404);
+    });
+
+    it('detects an error of a base64 encoded request', () => {
+        const item = decodeEvent(
+            {
+                ...mkReq('http://foo'),
+                contentType: 'audio/mpeg',
+                base64EncodeResult: true,
+            },
+            '{"error": "Too Many Requests", "code": 429}'
+        );
+        expect(item.error).to.equal('Too Many Requests');
+        expect(item.status).to.equal(429);
+        expect(item.data).to.be.undefined;
+    });
+
+    it('decodes regular base64 data', () => {
+        const item = decodeEvent(
+            {
+                ...mkReq('http://foo'),
+                contentType: 'audio/mpeg',
+                base64EncodeResult: true,
+            },
+            btoa('abc')
+        );
+        expect(item.error).to.be.undefined;
+        expect(item.data).to.equal('abc');
     });
 });
 

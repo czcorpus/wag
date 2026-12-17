@@ -465,16 +465,28 @@ export class GeoAreasModel extends TileStatelessModel<GeoAreasModelState> {
                     { hasData: false }
                 )
             )
-            .subscribe((acc) =>
-                dispatch<typeof Actions.TileDataLoaded>({
-                    name: Actions.TileDataLoaded.name,
-                    payload: {
-                        tileId: this.tileId,
-                        isEmpty: !acc.hasData,
-                        corpusName: state.corpname,
-                    },
-                })
-            );
+            .subscribe({
+                next: (acc) =>
+                    dispatch<typeof Actions.TileDataLoaded>({
+                        name: Actions.TileDataLoaded.name,
+                        payload: {
+                            tileId: this.tileId,
+                            isEmpty: !acc.hasData,
+                            corpusName: state.corpname,
+                        },
+                    }),
+                error: (error) =>
+                    // the error message itself is set by the subscription above
+                    dispatch<typeof Actions.TileDataLoaded>({
+                        name: Actions.TileDataLoaded.name,
+                        payload: {
+                            tileId: this.tileId,
+                            isEmpty: true,
+                            corpusName: state.corpname,
+                        },
+                        error,
+                    }),
+            });
     }
 
     private stateToArgs(

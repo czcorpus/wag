@@ -74,6 +74,41 @@
             ],
             "type": "object"
         },
+        "FooterLinkConf": {
+            "description": "A link displayed in the page footer",
+            "properties": {
+                "label": {
+                    "anyOf": [
+                        {
+                            "additionalProperties": {
+                                "type": "string"
+                            },
+                            "type": "object"
+                        },
+                        {
+                            "type": "string"
+                        }
+                    ]
+                },
+                "url": {
+                    "anyOf": [
+                        {
+                            "additionalProperties": {
+                                "type": "string"
+                            },
+                            "type": "object"
+                        },
+                        {
+                            "type": "string"
+                        }
+                    ]
+                }
+            },
+            "required": [
+                "label"
+            ],
+            "type": "object"
+        },
         "GroupLayoutConfig": {
             "properties": {
                 "groupDescURL": {
@@ -805,6 +840,13 @@
         },
         "applicationId": {
             "type": "string"
+        },
+        "copyrightLinks": {
+            "description": "Additional copyright holders shown on a separate line of the page\nfooter (between the theme selection and the default copyright\nof the Department of Linguistics, Faculty of Arts, Charles University,\nwhich is always present).",
+            "items": {
+                "$ref": "#/definitions/FooterLinkConf"
+            },
+            "type": "array"
         },
         "currMatchSelectionAlgorithm": {
             "enum": [

@@ -224,6 +224,30 @@ export function init(
                 currTheme={props.currTheme}
                 aboutAppLink={props.clickableTile}
             />
+            {List.empty(props.config.copyrightLinks || []) ? null : (
+                <section className="copyright-links">
+                    &copy;{' '}
+                    {List.map(
+                        (link, i) => (
+                            <React.Fragment key={`${i}:${link.label}`}>
+                                {i > 0 ? ' \u00b7 ' : null}
+                                {link.url ? (
+                                    <a
+                                        href={link.url}
+                                        target="_blank"
+                                        rel="noopener"
+                                    >
+                                        {link.label}
+                                    </a>
+                                ) : (
+                                    link.label
+                                )}
+                            </React.Fragment>
+                        ),
+                        props.config.copyrightLinks
+                    )}
+                </section>
+            )}
             <section className="project-info">
                 <span className="copy">
                     &copy;{' '}

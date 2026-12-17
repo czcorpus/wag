@@ -73,6 +73,7 @@ export interface ColorTheme<T = any> extends ColorThemeIdent {
     tileFooterStyle?: string | Array<string>;
     modalBoxStyle?: string | Array<string>;
     speakerBoxStyle?: string | Array<string>;
+    tooltipBoxStyle?: string | Array<string>;
 
     cssMobileScreen?: string;
 

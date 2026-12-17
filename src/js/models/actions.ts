@@ -30,6 +30,20 @@ export class Actions {
          */
         tileId?: number;
 
+        /**
+         * In case of a tile reload, this is a prepared data stream
+         * subgroup shared by the reloaded tile and its dependent tiles
+         * (i.e. tiles reading data from the reloaded tile). The dependent
+         * tiles reload along with their source tile.
+         */
+        subgroupId?: string;
+
+        /**
+         * In case of a tile reload, all the tiles to be reloaded
+         * (i.e. the reloaded tile and its dependent tiles).
+         */
+        reloadedTileIds?: Array<number>;
+
         newQueryMatches?: Array<QueryMatch>;
     }> = {
         name: 'MAIN_REQUEST_QUERY_RESPONSE',

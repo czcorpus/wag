@@ -37,6 +37,7 @@ import {
     ClientStaticConf,
     ClientConf,
     emptyClientConf,
+    mkCopyrightLinks,
     mkLogoRuntimeConf,
     errorUserConf,
     isTileDBConf,
@@ -219,6 +220,9 @@ export function mkRuntimeClientConf({
                 runtimeAssetsUrl: conf.runtimeAssetsUrl,
                 favicon: conf.favicon,
                 logo: mkLogoRuntimeConf(conf.logo, (msg) =>
+                    appServices.importExternalMessage(msg)
+                ),
+                copyrightLinks: mkCopyrightLinks(conf.copyrightLinks, (msg) =>
                     appServices.importExternalMessage(msg)
                 ),
                 instanceSwitchMenu: List.map(

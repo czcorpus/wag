@@ -43,6 +43,7 @@ import {
     PosQueryGeneratorType,
     validatePosQueryGenerator,
 } from '../../../conf/common.js';
+import { MAX_CONTEXT_WIDTH } from '../../../api/vendor/mquery/concordance/common.js';
 import { CollConf, ConcConf, MQueryMultiCollAPI } from './api/multicoll.js';
 
 export interface CollocTileConf extends TileConf {
@@ -55,6 +56,14 @@ export interface CollocTileConf extends TileConf {
     rangeSize: number;
     maxItems?: number;
     examplesPerColl?: number;
+
+    /**
+     * Max. number of tokens on each side of KWIC in collocation examples
+     * (the context is cut at the sentence boundaries of the corpus).
+     * Applies to the 'with-examples' and 'multi-coll' API types. Max. value
+     * and default is 50.
+     */
+    examplesContextWidth?: number;
 
     /**
      * A positional attribute name and a function id that creates a query value (e.g. ['tag', 'ppTagset']).
@@ -163,6 +172,8 @@ export class CollocationsTile implements ITileProvider {
                     'sublemma'
                 ),
                 examplesPerColl: conf.examplesPerColl,
+                examplesContextWidth:
+                    conf.examplesContextWidth || MAX_CONTEXT_WIDTH,
             },
             lemLevelSupport: this.configuredLemLevels,
             multiWordSupport: this.supportsMultiWordQueries(),

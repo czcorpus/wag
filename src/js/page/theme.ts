@@ -243,6 +243,8 @@ export class Theme<T = any> {
 
     public readonly speakerBoxStyle: RuleSet | undefined;
 
+    public readonly tooltipBoxStyle: RuleSet | undefined;
+
     public readonly chartTextColor: string;
 
     public readonly chartGridColor: string;
@@ -438,6 +440,9 @@ export class Theme<T = any> {
             : undefined;
         this.speakerBoxStyle = confSrc.speakerBoxStyle
             ? this.prepareStyleSet(confSrc.speakerBoxStyle, '')
+            : undefined;
+        this.tooltipBoxStyle = confSrc.tooltipBoxStyle
+            ? this.prepareStyleSet(confSrc.tooltipBoxStyle, '')
             : undefined;
     }
 
