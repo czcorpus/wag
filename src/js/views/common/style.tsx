@@ -374,6 +374,8 @@ export const WdgTooltip = styled.div<{ $multiword?: boolean; theme: Theme }>`
             text-align: left;
         }
     }
+
+    ${(props) => props.theme.tooltipBoxStyle}
 `;
 
 // ---------------- <BacklinkForm /> --------------------------------------

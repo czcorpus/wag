@@ -292,6 +292,19 @@
         "toggleButtonCircleColor": {
             "description": "For some themes (e.g. dark ones, the circle's default\ncolor - page background) may not be most readable.\nFor those cases, a custom color can be set.",
             "type": "string"
+        },
+        "tooltipBoxStyle": {
+            "anyOf": [
+                {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                {
+                    "type": "string"
+                }
+            ]
         }
     },
     "required": [
