@@ -303,6 +303,7 @@ export class MQueryMultiCollAPI
                             q,
                             maxRows: conf.args.maxRows,
                             showTextProps: '1',
+                            contextWidth: collArgs.contextWidth,
                         },
                     } as ConcArgs;
             }

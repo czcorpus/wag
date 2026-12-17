@@ -201,6 +201,8 @@ export interface CollocModelState {
     supportsSublemma: boolean;
 
     examplesPerColl?: number;
+
+    examplesContextWidth?: number;
 }
 
 interface CollItem {

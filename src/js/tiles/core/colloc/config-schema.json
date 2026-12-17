@@ -33,6 +33,10 @@
         "examplesPerColl": {
             "type": "number"
         },
+        "examplesContextWidth": {
+            "description": "Max. number of tokens on each side of KWIC in collocation examples\n(the context is cut at the sentence boundaries of the corpus).\nApplies to the 'with-examples' and 'multi-coll' API types. Max. value\nand default is 50.",
+            "type": "number"
+        },
         "posQueryGenerator": {
             "description": "A positional attribute name and a function id that creates a query value (e.g. ['tag', 'ppTagset']).",
             "type": "array",

@@ -40,6 +40,7 @@ import {
     ConcResponse,
     createInitialLinesData,
     Line,
+    MAX_CONTEXT_WIDTH,
     ViewMode,
 } from '../../../api/vendor/mquery/concordance/common.js';
 import {
@@ -582,7 +583,7 @@ export class ConcordanceTileModel extends TileStatefulModel<ConcordanceTileState
             maxRows: this.state.pageSize,
             contextWidth:
                 this.state.viewMode === ViewMode.SENT
-                    ? 0
+                    ? MAX_CONTEXT_WIDTH
                     : this.state.kwicWindow,
             contextStruct:
                 this.state.viewMode === ViewMode.SENT

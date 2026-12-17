@@ -73,6 +73,11 @@ export interface MQueryCollArgs {
     examplesPerColl?: number;
 
     /**
+     * Max. number of tokens on each side of KWIC in examples
+     */
+    contextWidth?: number;
+
+    /**
      * Queries of additional source corpora (multicoll API only),
      * `q` is used for corpora not listed here
      */
@@ -167,7 +172,11 @@ export class MQueryCollAPI
             ? urlJoin(this.apiURL, 'collocations-extended', args.corpusId) +
                   `?${this.prepareCollWithExArgs(args, event)}`
             : urlJoin(this.apiURL, 'collocations', args.corpusId) +
-                  `?${this.prepareArgs({ ...args, examplesPerColl: undefined })}`;
+                  `?${this.prepareArgs({
+                      ...args,
+                      examplesPerColl: undefined,
+                      contextWidth: undefined,
+                  })}`;
     }
 
     private mkRequest(

@@ -360,6 +360,7 @@ export class CollocModel extends TileStatelessModel<CollocModelState> {
                 minCollFreq: state.minAbsFreq, // TODO what about global vs local freq.?
                 maxItems: state.citemsperpage,
                 examplesPerColl: state.examplesPerColl,
+                contextWidth: state.examplesContextWidth,
             };
         }
         return null;
