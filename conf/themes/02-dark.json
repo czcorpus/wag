@@ -9,6 +9,7 @@
     "colorLogoBlueHiContrast": "#11b9ff",
     "colorInvertText": "#343434",
     "colorInvertedSecondaryText": "#333333",
+    "boxBorderStyle": "solid 1px #333333",
     "oddDataLineBackgroundColor": "#24344a",
     "textInputBackgroundColor": "#004461",
     "textInputBorderStyle": "1px solid #737373",

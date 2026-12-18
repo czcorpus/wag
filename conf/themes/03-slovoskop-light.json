@@ -29,8 +29,7 @@
         "border-radius: {{theme.tileBorderRadius}};"
     ],
     "tooltipBoxStyle": [
-        "border-radius: {{theme.extraTheme.overlayBorderRadius}};",
-        "border-color: {{theme.colorDefaultText}};"
+        "border-radius: {{theme.extraTheme.overlayBorderRadius}};"
     ],
     "boxBorderStyle": "solid 1px #093B79",
     "cmpCategory": [

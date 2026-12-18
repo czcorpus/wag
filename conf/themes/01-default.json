@@ -11,6 +11,8 @@
     "colorSecondaryText": "#444444",
     "colorInvertText": "#efefef",
     "colorInvertedSecondaryText": "#565656",
+    "boxBorderStyle": "solid 1px #565656",
+    "textInputBorderStyle": "solid 1px #dadada",
     "oddDataLineBackgroundColor": "#eff9fe",
     "lineChartColor1": "#009ee0",
     "lineConfidenceAreaColor1": "#ddedf3",
