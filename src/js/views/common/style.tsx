@@ -325,7 +325,7 @@ export const WdgTooltip = styled.div<{ $multiword?: boolean; theme: Theme }>`
         props.theme.tileBackgroundColor};
     z-index: 10000;
     padding: ${(props) => (props.$multiword ? '0.3em 1em 1.3em 1em' : '1em')};
-    border: 1px solid ${(props) => props.theme.colorInvertedSecondaryText};
+    border: ${(props) => props.theme.boxBorderStyle};
     border-radius: 3px;
     border-spacing: 0;
     border-collapse: collapse;

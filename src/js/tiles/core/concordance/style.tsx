@@ -108,7 +108,7 @@ export const LineMetadata = styled.div<{ theme: Theme }>`
     background-color: ${(props: { theme: Theme }) =>
         props.theme.tileBackgroundColor};
     margin-left: 2em;
-    border: 1px solid ${(props) => props.theme.colorInvertedSecondaryText};
+    border: ${(props) => props.theme.boxBorderStyle};
     border-radius: 3px;
     border-spacing: 0;
     border-collapse: collapse;
@@ -135,6 +135,8 @@ export const LineMetadata = styled.div<{ theme: Theme }>`
             padding-left: 0;
         }
     }
+
+    ${(props) => props.theme.tooltipBoxStyle}
 `;
 
 // ---------------- <ConcLines /> ---------------------

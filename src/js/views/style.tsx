@@ -776,6 +776,11 @@ export const TileContainer = styled.section<{
         display: none;
     }
 
+    // empty headless tile will render nothing (e.g. a data-only tile)
+    &&&.headless:has(> .tile:empty) {
+        display: none;
+    }
+
     .wag-tile-body {
         display: flex;
         flex-grow: 1;
